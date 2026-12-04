@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 브리핑 목록</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* 브리핑 목록: briefings.json 을 읽어 최신순으로 보여준다. 이 파일은 수정하지 않는다. */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#16181C);--ink:light-dark(#191C22,#ECEEF2);--sub:light-dark(#5D636E,#A3A9B4);--line:light-dark(#E6E8EC,#2B2F36);--hover:light-dark(#F5F6F8,#1E2126);--rel:light-dark(#D98E04,#F2B33D)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+.wrap{max-width:720px;margin:0 auto;padding:32px 16px 96px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
+.lead{color:var(--sub);margin:0 0 20px;font-size:15px}
+.latest{display:block;border:2px solid var(--ink);border-radius:6px;padding:16px 18px;color:inherit;text-decoration:none;margin-bottom:24px}
+.latest:hover{background:var(--hover)}
+.latest .d{font-size:13px;color:var(--sub)}
+.latest .h{font-size:19px;font-weight:700;line-height:1.4;margin-top:4px}
+.month{font-size:13px;font-weight:600;color:var(--sub);margin:24px 0 2px}
+ul{list-style:none;margin:0;padding:0}
+li a{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+li a:hover{background:var(--hover)}
+.dt{font-size:14px;color:var(--sub);white-space:nowrap}
+.wk{font-size:12px;font-weight:600;color:var(--rel);margin-left:6px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AI 브리핑</h1>
+  <p class="lead">매일 새벽 정리되는 AI 소식. 토요일은 한 주를 묶은 위클리입니다.</p>
+  <div id="out"><p class="lead">불러오는 중…</p></div>
+</div>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const href=x=>`${x.kind==='weekly'?'weekly':'daily'}/${esc(x.date)}.html`;
+const lab=x=>{const[,m,d]=x.date.split('-').map(Number);return `${m}/${d} (${esc(x.weekday)})`};
+fetch('briefings.json').then(r=>r.json()).then(list=>{
+  const out=document.getElementById('out');
+  if(!list.length){out.innerHTML='<p class="lead">아직 브리핑이 없습니다. 첫 실행 후 여기에 나타납니다.</p>';return}
+  const [f,...rest]=list; let html=`<a class="latest" href="${href(f)}"><span class="d">최신 · ${lab(f)}${f.kind==='weekly'?' 위클리':''}</span><div class="h">${esc(f.headline)}</div></a>`;
+  let cur='';
+  rest.forEach(x=>{const mo=x.date.slice(0,7);if(mo!==cur){html+=(cur?'</ul>':'')+`<div class="month">${mo.replace('-','년 ')}월</div><ul>`;cur=mo}
+    html+=`<li><a href="${href(x)}"><span class="dt">${lab(x)}${x.kind==='weekly'?'<span class="wk">위클리</span>':''}</span><span>${esc(x.headline)}</span></a></li>`});
+  if(cur) html+='</ul>';
+  out.innerHTML=html;
+}).catch(()=>{document.getElementById('out').innerHTML='<p class="lead">목록 파일(briefings.json)을 읽지 못했습니다.</p>'});
+}
+</script>
+</body>
+</html>
