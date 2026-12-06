@@ -1,0 +1,55 @@
+name: Email briefing
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'daily/*.html'
+      - 'weekly/*.html'
+  workflow_dispatch:
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Build email from newest briefing
+        id: build
+        run: |
+          python3 - <<'PY'
+          import json, re, os
+          entry = json.load(open('briefings.json'))[0]
+          kind, date = entry['kind'], entry['date']
+          html = open(f'{kind}/{date}.html', encoding='utf-8').read()
+          data = json.loads(re.search(r'id="data">(.*?)</script>', html, re.S).group(1))
+          items = {x['id']: x for x in data.get('items', [])}
+          url = f"https://engla09.github.io/AI_News/{kind}/{date}.html"
+          label = '위클리' if kind == 'weekly' else '데일리'
+          lines = [data['headline'], '', '오늘 이것만은']
+          for i, mid in enumerate(data.get('must', []), 1):
+              x = items.get(mid)
+              if x:
+                  lines.append(f"{i}. {x['title']}")
+                  if x.get('hook'):
+                      lines.append(f"   - {x['hook']}")
+          lines += ['', f'전체 보기: {url}']
+          open('mail_body.txt', 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"subject=AI {label} 브리핑 {date}\n")
+          PY
+
+      - name: Send email
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.MAIL_SERVER || 'smtp.gmail.com' }}
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          from: AI 브리핑 <${{ secrets.MAIL_USERNAME }}>
+          to: ${{ secrets.MAIL_TO }}
+          subject: ${{ steps.build.outputs.subject }}
+          body: file://mail_body.txt
