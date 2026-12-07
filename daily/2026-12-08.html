@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 브리핑</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* VOICE 아침 3분 트리아지. IDEA 관제실 작업 지시서: 오늘 볼 것 3개, 나머지는 접어 둔 대기열.
+   PICTURE "오늘 이것만은" 패널. COLOUR 흰 바탕+먹색, 카테고리 6색(칩=범례), 관련도는 호박색 하나.
+   TYPE IBM Plex Sans KR 4단계(28/19/16/13). LAYOUT 한 단 720px, 필터 칩 상단 고정. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#FFFFFF,#16181C);--ink:light-dark(#191C22,#ECEEF2);--sub:light-dark(#5D636E,#A3A9B4);
+  --line:light-dark(#E6E8EC,#2B2F36);--hover:light-dark(#F5F6F8,#1E2126);--rel:light-dark(#D98E04,#F2B33D);--rel-off:light-dark(#ECE6DA,#3A352A);--link:light-dark(#1F4FD8,#8FAAFF);
+  --c-agent:light-dark(#2F5BD3,#7E9DF2);--c-data:light-dark(#0F7B63,#4CC3A0);--c-ax:light-dark(#7442C8,#B193EE);
+  --c-field:light-dark(#C2510E,#F2955A);--c-release:light-dark(#4B5563,#AEB5C0);--c-etc:light-dark(#8A8F98,#7C828C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+a{color:var(--link);text-underline-offset:3px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 96px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.daynav{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);min-height:20px}
+.daynav a{color:var(--sub);text-decoration:none}.daynav a:hover{color:var(--ink)}
+.head{margin:14px 0 18px}
+.head h1{font-size:28px;line-height:1.2;margin:0;letter-spacing:-.02em}
+.head .meta{color:var(--sub);font-size:14px;margin-top:6px}
+</style>
+<nav class="daynav" aria-label="다른 날"><a id="prev" hidden></a><a href="../index.html">전체 목록</a><a id="next" hidden></a></nav>
+<header class="head"><h1 id="title"></h1><div class="meta" id="meta"></div></header>
+
+<style>
+.must{border:2px solid var(--ink);border-radius:6px;padding:16px 18px 6px}
+.must h2{font-size:16px;margin:0 0 10px}
+.must ol{margin:0;padding:0;list-style:none;counter-reset:m}
+.must li{margin-bottom:12px;display:grid;grid-template-columns:22px minmax(0,1fr);counter-increment:m}
+.must li::before{content:counter(m) ".";font-weight:700;line-height:1.5;grid-row:1 / span 2}
+.must button{all:unset;cursor:pointer;font-weight:600;line-height:1.5;display:block}
+.must button:hover{text-decoration:underline;text-underline-offset:3px}
+.must button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.must .hook{display:block;color:var(--sub);font-size:14.5px;margin-top:2px}
+</style>
+<section class="must" aria-labelledby="must-h"><h2 id="must-h">오늘 이것만은</h2><ol id="must"></ol></section>
+
+<style>
+.bar{position:sticky;top:0;z-index:3;background:var(--bg);padding:14px 0 8px;margin-top:18px;border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:18px;background:var(--bg);font-size:14px;cursor:pointer}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.chip em{font-style:normal;color:var(--sub);font-size:12.5px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true] em{color:inherit;opacity:.7}
+.tools{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);margin-top:8px}
+.tools button{background:none;border:0;color:var(--link);cursor:pointer;min-height:32px;padding:0}
+.relkey{display:inline-flex;gap:6px;align-items:center}
+</style>
+<div class="bar">
+  <div class="chips" id="chips" role="toolbar" aria-label="분류 필터"></div>
+  <div class="tools"><span class="relkey"><span class="rel" data-v="3"><i></i><i></i><i></i></span>내 관심 주제와의 관련도</span><button id="toggle">모두 펼치기</button></div>
+</div>
+
+<style>
+.group{margin-top:26px}
+.group>h2{font-size:13px;font-weight:600;color:var(--sub);margin:0 0 4px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 2px}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--hover)}
+.cbar{align-self:stretch;border-radius:2px;background:var(--c)}
+.t{font-weight:600;line-height:1.45}
+.k{display:block;font-size:13px;font-weight:400;color:var(--sub);margin-top:2px}
+.top .t{font-size:19px}
+details[open] .t{color:var(--link)}
+details.read:not([open]) .t{color:var(--sub);font-weight:400}
+.rel{display:inline-flex;gap:3px}
+.rel i{width:6px;height:16px;border-radius:1px;background:var(--rel-off)}
+.rel[data-v="1"] i:nth-child(-n+1),.rel[data-v="2"] i:nth-child(-n+2),.rel[data-v="3"] i{background:var(--rel)}
+.rel[data-v="0"]{visibility:hidden}
+.body{padding:2px 2px 18px 18px}
+.body p{margin:0 0 10px}
+.why{padding-left:12px;border-left:3px solid var(--ink)}
+.mine{padding-left:12px;border-left:3px solid var(--rel)}
+.why b,.mine b{font-weight:600}
+.src{font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 12px}
+@media (prefers-reduced-motion:no-preference){details[open] .body{animation:op .18s ease-out}@keyframes op{from{opacity:0;transform:translateY(-4px)}}}
+.empty{color:var(--sub);padding:24px 0}
+</style>
+<main id="groups"></main>
+
+<style>
+.memo{margin-top:36px}
+.memo h2{font-size:16px;margin:0 0 6px}
+.memo ul{list-style:none;margin:0;padding:0}
+.memo li{display:grid;grid-template-columns:72px minmax(0,1fr);padding:9px 0;border-bottom:1px solid var(--line)}
+.memo b{font-weight:600;white-space:nowrap}
+footer{margin-top:40px;font-size:13px;color:var(--sub)}
+</style>
+<section class="memo" id="memo-sec"><h2>다음에 볼 것</h2><ul id="memo"></ul></section>
+<footer id="foot"></footer>
+</div>
+
+<!--
+  ===== 예약 작업은 아래 JSON만 채운다. 위의 HTML/CSS/스크립트는 절대 수정하지 않는다. =====
+  section: top(1개, 오늘의 신호) | axis(축별 핵심 3~5) | try(써볼 것 1) | scan(퀵스캔 5~8) | sns(LinkedIn·커뮤니티 화제글 1~3, 없으면 생략) | deep(깊이 읽기 1)
+  cat: agent(에이전트 기술) | data(데이터×에이전트) | ax(AX·일하는 방식) | field(제조·물류·Physical AI — 물류자동화, 교통, 제조시스템, 로봇 포함) | release(모델·도구) | etc
+  kr: true 이면 국내 소식 표시. rel: 0~3 (관심 주제 관련도), rel_tags: 겹치는 관심 주제 이름
+  why = 왜 중요한가, mine = 그래서 나는(내 업무에 적용할 점 또는 해볼 행동). 둘 다 해당될 때만.
+  must: "오늘 이것만은"에 올릴 항목 id 3개 (순서대로), 각 항목 hook = 핵심 수치나 사실 한 줄
+-->
+<script type="application/json" id="data">
+{
+  "date": "2026-12-08",
+  "weekday": "화",
+  "kind": "daily",
+  "read_min": 9,
+  "headline": "에이전트가 쌓는 맥락이 '옮겨 다닐 수 있는 자산'이 되기 시작했다",
+  "must": ["t1", "f1", "y1"],
+  "items": [
+    {"id":"t1","section":"top","cat":"data","title":"Notion·Microsoft·OpenAI·Nvidia, 에이전트 맥락 호환 표준 그룹 'Interoperable Context' 출범","hook":"Notion에선 에이전트가 만든 데이터가 이미 사람이 만든 양을 넘어섰다","summary":"Notion이 주도하고 Microsoft·OpenAI·Nvidia가 합류한 그룹이 12월 7일 공동 서한을 내고, 에이전트가 읽고 쓰는 스킬·플러그인·지침·지식 베이스를 다른 에이전트로 옮길 수 있게 하는 표준을 넓혀 가겠다고 밝혔다. 출발점으로 MCP, AGENTS.md, Agent Skills, Agent Plugins를 꼽았고, 비회원도 표준 API로 호환을 맞출 수 있다. Notion 창업자 Ivan Zhao는 자사 에이전트가 생성하는 데이터가 사용자 데이터보다 많아졌다고 했다. 다만 메모리·대화 이력은 이번 범위에서 빠졌다는 분석이 있고, 아직 초안 스펙은 공개되지 않았다.","why":"에이전트를 바꿀 때마다 지침과 문서를 다시 넣어야 하는 '맥락 종속'이 도입 비용의 큰 부분이 됐다. 맥락을 표준 형식으로 쌓아 두면 모델·벤더 교체와 멀티에이전트 연계가 쉬워진다. Anthropic·Google은 창립 명단에 없어 표준이 하나로 모일지는 아직 불확실하다.","mine":"사내 에이전트용 업무 지식(공정 용어, 설비 규칙, 작업 절차)을 특정 제품 안에 가두지 말고 AGENTS.md·SKILL.md 같은 파일 단위로 저장소에 관리하는 원칙을 지금 정해 두자. 물류자동화 온톨로지도 '에이전트가 읽는 스킬' 형태로 하나 시범 변환해 볼 만하다.","rel":3,"rel_tags":["컨텍스트","온톨로지","멀티에이전트"],"sources":[{"name":"The Next Web (Bloomberg 인용)","url":"https://thenextweb.com/news/ai-agent-data-consortium-nvidia-openai-microsoft-notion-bloomberg"},{"name":"i10x 분석: 옮겨지는 것과 남는 것","url":"https://i10x.ai/news/interoperable-context-openai-microsoft-nvidia-notion-agent-memories"},{"name":"Yahoo Finance","url":"https://finance.yahoo.com/technology/ai/articles/nvidia-openai-microsoft-reportedly-form-183649823.html"}]},
+    {"id":"f1","section":"axis","cat":"field","kr":true,"title":"LG에너지솔루션, 폴란드 브로츠와프 공장에 현장형 AI 에이전트 2종…홀드 로트 분석 시간 약 92% 단축","hook":"검사 PC 자율 운영·생산 현황 관리 에이전트, 검증 후 글로벌 거점 확대","summary":"LG에너지솔루션이 브로츠와프 생산법인에 '검사 PC 자율 운영 에이전트'와 '생산 현황 관리 에이전트'를 도입했다. 설비 점검, 생산 데이터 수집·분석, 개선 조치 도출을 에이전트가 맡아 생산 홀드 로트 관리·분석 시간을 약 92% 줄였다고 회사가 밝혔다. 전사 목표는 2030년 생산성 30%에서 2028년 50% 개선으로 앞당겼고, 대표가 매달 AI 거버넌스 위원회를 직접 주재한다. 92%는 특정 업무의 시간 절감이며 공장 전체 효율 수치는 아니다.","why":"MES 화면을 대신 보는 수준을 넘어 '검사 PC 운영'처럼 설비 옆 IT 작업을 에이전트가 맡은 사례다. 효과 지표를 공장 전체가 아닌 업무 단위(홀드 로트 분석 시간)로 잡은 점도 참고할 만하다.","mine":"사내 PoC 성과 지표를 '라인 생산성'처럼 큰 숫자 대신 '홀드·이상 로트 처리 리드타임'같이 에이전트가 직접 줄이는 업무 시간으로 먼저 잡아 보자.","rel":3,"rel_tags":["제조시스템","산업용 에이전트"],"sources":[{"name":"더구루","url":"https://www.theguru.co.kr/mobile/article.html?no=110205"},{"name":"인베스팅닷컴(더구루 전재)","url":"https://kr.investing.com/news/stock-market-news/article-2190976"}]},
+    {"id":"f2","section":"axis","cat":"field","title":"Fnac Darty, 중고 Skypod 36대에 임대 로봇 25대를 얹어 성수기 처리량 2배 이상으로","summary":"프랑스 유통사 Fnac Darty가 파리 근교 Massy 창고에서 다른 회사가 쓰던 Exotec Skypod 29대를 재정비해 들이고 7대를 추가 구매해 36대로 운영한다. 평소 하루 1만~1.5만 주문 라인을 처리하는데, 블랙프라이데이·성탄 시즌에는 로봇 25대를 임대로 붙여 하루 3.5만 라인까지 늘린다. 임대 로봇은 성수기 약 3개월 전에 신청해야 한다.","why":"자동창고를 '고정 설비'가 아닌 '용량을 빌려 늘리는 시스템'으로 쓰는 방식이다. 중고 재정비와 임대로 초기 투자와 성수기 과잉 투자를 동시에 줄였다.","mine":"사내 물류 자동화 투자안에 '평시 대수 + 피크 임대 대수'를 나눠 TCO를 다시 계산해 보고, WCS가 로봇 대수 변동을 설정만으로 받을 수 있는지 확인하자.","rel":3,"rel_tags":["물류자동화","자동창고"],"sources":[{"name":"Robotics & Automation News","url":"https://roboticsandautomationnews.com/2026/11/26/exotec-helps-fnac-darty-handle-black-friday-rush-with-refurbished-and-rented-robots/107714/"},{"name":"Robotics 24/7","url":"https://www.robotics247.com/article/exotec-helps-european-omnichannel-company-fnac-darty-increase-logistics-capacity-ahead-of-black-friday-2026"},{"name":"로봇신문","url":"https://www.irobotnews.com/news/articleView.html?idxno=49993"}]},
+    {"id":"a1","section":"axis","cat":"agent","title":"로컬 코딩 에이전트도 '관리 자산'으로: Microsoft, 60여 종 로컬 에이전트와 MCP 서버를 찾아내고 각각에 신원 부여","summary":"Microsoft Agent 365는 Defender와 Entra Global Secure Access로 Claude Code, GitHub Copilot CLI 등 60여 종의 로컬 에이전트와 거기에 연결된 MCP 서버를 탐지한다. 로컬 에이전트마다 Entra Agent ID를 줘 사람 활동과 구분하고 접근 통제를 적용하는 기능이 프리뷰로 나왔다. Defender의 로컬 에이전트 탐지는 정식 출시, 네트워크 단 탐지와 섀도 AI 탐지는 프리뷰다.","why":"지난주 클라우드 쪽 에이전트 신원·정책(AWS·Salesforce)에 이어, 직원 PC에서 도는 에이전트까지 통제 범위에 들어왔다. 현장 엔지니어가 개인적으로 붙인 MCP 서버가 감사 대상이 된다는 뜻이다.","mine":"사내 에이전트 정책에 '개인 PC 에이전트와 MCP 서버 등록제'를 넣을지 보안팀과 논의할 근거로 쓰자. 먼저 우리 팀에서 쓰는 로컬 에이전트·MCP 목록부터 적어 보자.","rel":2,"rel_tags":["거버넌스","MCP"],"sources":[{"name":"Microsoft Tech Community: Agent 365 새 기능","url":"https://techcommunity.microsoft.com/blog/agent-365-blog/whats-new-in-microsoft-agent-365-ignite-2026/4571753"},{"name":"Microsoft Learn: Entra Agent ID","url":"https://learn.microsoft.com/en-us/entra/agent-id/identity-professional/microsoft-entra-agent-identities-for-ai-agents"},{"name":"AI Agents News Brief (12/7)","url":"https://aiagentsdirectory.com/news/ai-agents-news-brief-december-7-2026"}]},
+    {"id":"x1","section":"axis","cat":"ax","kr":true,"title":"상생형 스마트공장 참여 중소기업 97.7%가 '제조 AI 도입 의향'…실제 진행은 28.9%","summary":"중소기업중앙회가 삼성전자·포스코 상생형 스마트공장 참여 중소기업 189곳을 조사한 결과, 만족도는 94.2%, 2년 내 제조 AI 도입·확대 의향은 97.7%였다. 반면 실제로 도입·확대를 진행 중인 곳은 28.9%에 그쳤다. 의향과 실행 사이의 간극이 70%포인트 가까이 된다.","why":"스마트공장 다음 단계로 제조 AI가 당연시되지만, 데이터 정비·인력·비용 장벽에서 멈춘다는 뜻이다. 대기업 협력사 생태계 단위 AX에서도 같은 병목이 생긴다.","mine":"협력사까지 아우르는 에이전트 전략이라면 '도입 의향'보다 '데이터 준비도'를 먼저 진단하는 체크리스트를 공유하는 편이 실행률을 높일 수 있다.","rel":3,"rel_tags":["AX","제조시스템"],"sources":[{"name":"네이트 뉴스","url":"https://m.news.nate.com/view/20261203n06727"},{"name":"시대일보","url":"https://www.sidae.com/article/2026120310240075203"}]},
+    {"id":"y1","section":"try","cat":"release","title":"AWS Credential Daemon(credsd) 프리뷰: 에이전트에게 평문 키 대신 짧은 수명의 최소 권한 자격증명 주기","hook":"키는 하드웨어 키스토어에 봉인, 에이전트는 이름으로 요청해 단기 자격증명만 받음","summary":"AWS가 오픈소스 로컬 데몬 credsd를 프리뷰로 공개했다. ~/.aws/credentials 같은 평문 파일 대신 AWS·서드파티 비밀을 기기 키스토어에 봉인하고, CLI·SDK·에이전트에는 로컬 소켓으로 범위를 좁힌 단기 자격증명만 내준다. 발급 내역은 로컬 감사 로그로 남는다. macOS(Apple silicon)와 Linux만 지원하며, 샌드박스나 사용자 분리를 대신하지는 않는다.","mine":"30~45분: 테스트용 IAM 사용자로 credsd를 설치하고, 읽기 전용 S3 정책으로 범위를 좁힌 자격증명을 Claude Code나 다른 코딩 에이전트에 연결해 본다. 감사 로그에 무엇이 남는지 확인한 뒤 사내 PC 에이전트 가이드에 넣을지 판단한다.","rel":2,"rel_tags":["거버넌스","개발 도구"],"sources":[{"name":"AWS Security Blog","url":"https://aws.amazon.com/blogs/security/introducing-aws-credential-daemon/"},{"name":"GitHub aws/credential-daemon","url":"https://github.com/aws/credential-daemon"},{"name":"AWS What's New","url":"https://aws.amazon.com/about-aws/whats-new/2026/12/aws-credential-daemon/"}]},
+    {"id":"s1","section":"scan","cat":"field","kr":true,"title":"물류신문 '2027년 물류 혁신의 조건' 행사: 병목은 WMS와 WCS 사이의 실행 간극","summary":"발표 기업들이 WMS 계획과 설비 제어(WCS) 사이를 주문 단위로 조율하는 최적화를 강조했고, 화물차 적재함 바닥 컨베이어를 AMR과 속도 동기화해 상·하차를 무인화하는 사례도 소개됐다.","rel":3,"rel_tags":["물류자동화","WMS/WCS"],"sources":[{"name":"물류신문","url":"https://www.klnews.co.kr/news/articleView.html?idxno=323839"}]},
+    {"id":"s2","section":"scan","cat":"field","title":"Amazon 북동부 최대 풀필먼트센터, 사이버먼데이 성수기에 Proteus 자율 이동 로봇 투입","summary":"뉴욕주 Clay 센터에서 Proteus가 작업자와 같은 공간을 다니며 카트를 출하장으로 옮긴다. 차세대 Proteus는 자연어 지시를 받도록 개발 중이다.","rel":2,"rel_tags":["물류자동화","AMR"],"sources":[{"name":"LocalSYR","url":"https://www.localsyr.com/news/local-news/amazon-syracuse-seasonal-hiring/"},{"name":"CNBC","url":"https://www.cnbc.com/2026/06/05/amazon-robot-proteus-warehouse-ai-layoffs.html"}]},
+    {"id":"s3","section":"scan","cat":"data","title":"Collate Ontology Studio: 비즈니스 맥락을 MCP 서버와 SPARQL 지식 그래프로 에이전트에 노출","summary":"카탈로그 위에 온톨로지를 정의해 에이전트가 MCP로 읽게 한다. SPARQL 질의용 지식 그래프 투영은 베타이며 이달 중 정식 출시 예정이다.","rel":3,"rel_tags":["온톨로지","MCP"],"sources":[{"name":"Futurum Group","url":"https://futurumgroup.com/?p=98192"}]},
+    {"id":"s4","section":"scan","cat":"agent","title":"Simon Willison, SQLite 데이터를 대화로 분석하는 'Datasette Agent' 공개","summary":"Datasette 어드벤트 4일차로, 로컬 SQLite 데이터베이스에 붙여 질의·분석하는 에이전트 플러그인을 시연했다. 공정 로그 같은 작은 데이터셋을 로컬에서 탐색하는 용도로 써 볼 만하다.","rel":2,"rel_tags":["데이터 분석","로컬 도구"],"sources":[{"name":"Simon Willison's Weblog","url":"https://simonwillison.net/2026/Dec/5/datasette-agent/"}]},
+    {"id":"s5","section":"scan","cat":"ax","title":"Tech Mahindra, 임직원 5만 명에 Gemini Enterprise 배포…'Client Zero'로 먼저 써 보고 고객에 이식","summary":"엔지니어링·관리·운영 조직에 배포해 IT 서비스 관리, 직원 지원, 개발 업무에 쓰고 그 경험을 고객 에이전트 구축에 옮긴다. 완료 시점과 현재 사용률은 밝히지 않았다.","rel":1,"rel_tags":["AX"],"sources":[{"name":"Tech Mahindra 보도자료","url":"https://www.techmahindra.com/insights/press-releases/techm-accelerates-enterprise-ai-transformation-with-gemini-enterprise/"},{"name":"Analytics India Magazine","url":"https://analyticsindiamag.com/ai-news/tech-mahindra-to-deploy-gemini-enterprise-across-50000-employees"}]},
+    {"id":"n1","section":"sns","cat":"agent","title":"GeekNews 화제: '에이전트 메모리에 대한 쓰라린 교훈'","summary":"장기 기억 구조를 정교하게 설계해도 정확도는 결국 모델 역량에 크게 좌우된다는 실험 결과를 소개한 글이 공유됐다. 메모리 계층을 덧붙이는 하네스 설계보다 모델에 맡기는 편이 나은 경우가 늘고 있다는 흐름(지난주 Microsoft Freehand)과 맞닿는다.","mine":"사내 에이전트 PoC에서 메모리 기능을 따로 만들기 전에, 모델만 바꿨을 때 장기 과업 정확도가 얼마나 달라지는지 먼저 비교해 보자.","rel":2,"rel_tags":["메모리","컨텍스트"],"sources":[{"name":"GeekNews","url":"https://news.hada.io/topic?id=38448"}]},
+    {"id":"n2","section":"sns","cat":"agent","title":"GeekNews: '기업을 위한 코딩 에이전트 보안 가이드'","summary":"실행 전 명령 검사, 격리된 실행 환경, 중앙 정책을 함께 써야 한다는 기업용 가이드가 공유됐다. 같은 주에 올라온 AWS 로컬 자격증명 데몬 글과 묶어 '에이전트에게 키를 직접 주지 말라'는 의견이 이어졌다.","rel":2,"rel_tags":["거버넌스","코딩 에이전트"],"sources":[{"name":"GeekNews: 보안 가이드","url":"https://news.hada.io/topic?id=38441"},{"name":"GeekNews: AWS 자격증명 데몬","url":"https://news.hada.io/topic?id=38502"}]},
+    {"id":"d1","section":"deep","cat":"ax","title":"Latent Space, 'AI 시스템 엔지니어링이 필요한 이유': 제약 이론과 리틀의 법칙으로 에이전트 병목 진단하기","summary":"swyx가 AI Engineer Sydney 기조연설을 글로 옮겼다. AI가 그렇게 생산적이라면 왜 아직 더 부자가 되지 않았느냐는 질문에서 출발해, 에이전트 실패를 지능·효율·맥락·처리량 네 가지 한계로 나눠 진단하자고 제안한다. 골드랫의 제약 이론, 리틀의 법칙과 킹먼 공식으로 작업 대기열을 분석하고, 에이전트가 자기 성능·토큰 효율 로그를 보고 개선하게 하자는 아이디어로 마무리한다.","mine":"공장 운영에서 쓰는 병목·재공(WIP) 사고방식을 그대로 에이전트 파이프라인에 적용하는 글이라, 사내 에이전트 PoC 회고 틀(어느 한계에 막혔나)로 바로 옮겨 쓸 수 있다.","rel":3,"rel_tags":["AX","에이전트 아키텍처"],"sources":[{"name":"Latent Space","url":"https://latent.space/p/aisys/"}]}
+  ],
+  "memo": [
+    {"when":"12/8~9","text":"IIoT World AI Manufacturing & Supply Chain Summit(온라인, 무료): 에이전트가 자연어로 공장 데이터 파이프라인을 구성하는 세션"},
+    {"when":"12/10","text":"Tesla Cybercab 마이애미 투입 예정(텍사스 밖 첫 도시). 운행 조건과 원격관제 방식"},
+    {"when":"12월 중순","text":"NVIDIA Nemotron 3.5 Decision 가중치 공개 예정, Collate 지식 그래프 정식 출시"},
+    {"when":"12/31","text":"Kodiak 무인 IKEA 운송(I-45) 목표일, Aurora 연말 무인 트럭 200대 목표 달성 여부"},
+    {"when":"계속","text":"Interoperable Context 초안 스펙 공개와 Anthropic·Google 합류 여부. 메모리가 범위에 들어오는지"}
+  ]
+}
+</script>
+
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
+const CATS={agent:'에이전트 기술',data:'데이터×에이전트',ax:'AX·일하는 방식',field:'제조·물류·Physical AI',release:'모델·도구',etc:'기타'};
+const SECS=[['top','오늘의 신호'],['axis','축별 핵심'],['try','이번 주 써볼 것'],['scan','퀵스캔'],['sns','LinkedIn·커뮤니티에서'],['deep','깊이 읽기']];
+const items=D.items||[];
+const byId=Object.fromEntries(items.map(x=>[x.id,x]));
+const kind=D.kind==='weekly'?'위클리':'데일리';
+const [y,m,d]=(D.date||'').split('-').map(Number);
+
+document.title=`AI ${kind} 브리핑 · ${D.date}`;
+document.getElementById('title').textContent=D.headline||`AI ${kind} 브리핑`;
+document.getElementById('meta').textContent=`${m}월 ${d}일 ${D.weekday||''}요일 ${kind} · ${items.length}건 · 약 ${D.read_min||10}분`+(D.sample?' · 예시 데이터':'');
+
+document.getElementById('must').innerHTML=(D.must||[]).map(id=>byId[id]).filter(Boolean).map(x=>
+  `<li><button data-go="${esc(x.id)}">${esc(x.title)}</button><span class="hook">${esc(x.hook||'')}</span></li>`).join('');
+
+const used=Object.keys(CATS).filter(c=>items.some(x=>x.cat===c));
+const mineN=items.filter(x=>x.rel>=2).length;
+document.getElementById('chips').innerHTML=
+  `<button class="chip" aria-pressed="true" data-f="all">전체 <em>${items.length}</em></button>`+
+  `<button class="chip" aria-pressed="false" data-f="mine" style="--c:var(--rel)"><i></i>내 관심 <em>${mineN}</em></button>`+
+  used.map(c=>`<button class="chip" aria-pressed="false" data-f="${c}" style="--c:var(--c-${c})"><i></i>${CATS[c]} <em>${items.filter(x=>x.cat===c).length}</em></button>`).join('');
+
+const row=x=>{
+  const k=[CATS[x.cat],x.kr?'국내':'',...(x.rel_tags||[])].filter(Boolean).join(' · ');
+  return `<details id="${esc(x.id)}" data-cat="${esc(x.cat)}" data-rel="${x.rel|0}" class="${x.section==='top'?'top':''}" style="--c:var(--c-${esc(x.cat)})">
+  <summary><span class="cbar"></span><span class="t">${esc(x.title)}<span class="k">${esc(k)}</span></span><span class="rel" data-v="${x.rel|0}" aria-label="관련도 ${x.rel|0}/3"><i></i><i></i><i></i></span></summary>
+  <div class="body"><p>${esc(x.summary)}</p>${x.why?`<p class="why"><b>왜 중요한가</b> ${esc(x.why)}</p>`:''}${x.mine?`<p class="mine"><b>그래서 나는</b> ${esc(x.mine)}</p>`:''}
+  <div class="src">${(x.sources||[]).map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}</div></div></details>`};
+document.getElementById('groups').innerHTML=SECS.map(([s,label])=>{
+  const xs=items.filter(x=>x.section===s); if(!xs.length) return '';
+  return `<section class="group" data-s="${s}"><h2>${label}</h2>${xs.map(row).join('')}</section>`}).join('')+'<p class="empty" id="empty" hidden>이 분류에 해당하는 소식이 없습니다.</p>';
+
+const memo=D.memo||[];
+document.getElementById('memo').innerHTML=memo.map(x=>`<li><b>${esc(x.when)}</b><span>${esc(x.text)}</span></li>`).join('');
+if(!memo.length) document.getElementById('memo-sec').hidden=true;
+document.getElementById('foot').textContent='매일 새벽 Claude가 자동으로 정리합니다. 수치는 원문 링크에서 확인하세요.';
+
+const dets=[...document.querySelectorAll('#groups details')];
+const key='read-'+D.date; let read={};
+try{read=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+dets.forEach(el=>{ if(read[el.id]) el.classList.add('read');
+  el.addEventListener('toggle',()=>{ if(el.open){ read[el.id]=1; el.classList.add('read'); try{localStorage.setItem(key,JSON.stringify(read))}catch(e){} } }) });
+const top=dets.find(el=>el.classList.contains('top')); if(top) top.open=true;
+
+const chips=[...document.querySelectorAll('.chip')];
+function filter(f){
+  dets.forEach(el=>el.hidden=!(f==='all'||(f==='mine'?+el.dataset.rel>=2:el.dataset.cat===f)));
+  document.querySelectorAll('.group').forEach(g=>g.hidden=![...g.querySelectorAll('details')].some(el=>!el.hidden));
+  document.getElementById('empty').hidden=dets.some(el=>!el.hidden);
+}
+chips.forEach(b=>b.addEventListener('click',()=>{chips.forEach(c=>c.setAttribute('aria-pressed',c===b));filter(b.dataset.f)}));
+
+const tg=document.getElementById('toggle');
+tg.addEventListener('click',()=>{const open=tg.textContent==='모두 펼치기';dets.forEach(el=>{if(!el.hidden)el.open=open});tg.textContent=open?'모두 접기':'모두 펼치기'});
+
+document.getElementById('must').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;
+  chips[0].click();const el=document.getElementById(b.dataset.go);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}});
+
+fetch('../briefings.json').then(r=>r.ok?r.json():[]).then(list=>{
+  const i=list.findIndex(x=>x.date===D.date&&x.kind===D.kind); if(i<0) return;
+  const link=(el,x,label)=>{if(!x)return;el.href=`../${x.kind}/${x.date}.html`;el.textContent=label;el.hidden=false};
+  link(document.getElementById('prev'),list[i+1],'← 이전 브리핑');
+  link(document.getElementById('next'),list[i-1],'다음 브리핑 →');
+}).catch(()=>{});
+}
+</script>
+<style>html{scroll-padding-top:110px}</style>
+</body>
+</html>
