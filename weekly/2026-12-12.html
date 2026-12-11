@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 브리핑</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* VOICE 아침 3분 트리아지. IDEA 관제실 작업 지시서: 오늘 볼 것 3개, 나머지는 접어 둔 대기열.
+   PICTURE "오늘 이것만은" 패널. COLOUR 흰 바탕+먹색, 카테고리 6색(칩=범례), 관련도는 호박색 하나.
+   TYPE IBM Plex Sans KR 4단계(28/19/16/13). LAYOUT 한 단 720px, 필터 칩 상단 고정. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#FFFFFF,#16181C);--ink:light-dark(#191C22,#ECEEF2);--sub:light-dark(#5D636E,#A3A9B4);
+  --line:light-dark(#E6E8EC,#2B2F36);--hover:light-dark(#F5F6F8,#1E2126);--rel:light-dark(#D98E04,#F2B33D);--rel-off:light-dark(#ECE6DA,#3A352A);--link:light-dark(#1F4FD8,#8FAAFF);
+  --c-agent:light-dark(#2F5BD3,#7E9DF2);--c-data:light-dark(#0F7B63,#4CC3A0);--c-ax:light-dark(#7442C8,#B193EE);
+  --c-field:light-dark(#C2510E,#F2955A);--c-release:light-dark(#4B5563,#AEB5C0);--c-etc:light-dark(#8A8F98,#7C828C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+a{color:var(--link);text-underline-offset:3px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 96px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.daynav{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);min-height:20px}
+.daynav a{color:var(--sub);text-decoration:none}.daynav a:hover{color:var(--ink)}
+.head{margin:14px 0 18px}
+.head h1{font-size:28px;line-height:1.2;margin:0;letter-spacing:-.02em}
+.head .meta{color:var(--sub);font-size:14px;margin-top:6px}
+</style>
+<nav class="daynav" aria-label="다른 날"><a id="prev" hidden></a><a href="../index.html">전체 목록</a><a id="next" hidden></a></nav>
+<header class="head"><h1 id="title"></h1><div class="meta" id="meta"></div></header>
+
+<style>
+.must{border:2px solid var(--ink);border-radius:6px;padding:16px 18px 6px}
+.must h2{font-size:16px;margin:0 0 10px}
+.must ol{margin:0;padding:0;list-style:none;counter-reset:m}
+.must li{margin-bottom:12px;display:grid;grid-template-columns:22px minmax(0,1fr);counter-increment:m}
+.must li::before{content:counter(m) ".";font-weight:700;line-height:1.5;grid-row:1 / span 2}
+.must button{all:unset;cursor:pointer;font-weight:600;line-height:1.5;display:block}
+.must button:hover{text-decoration:underline;text-underline-offset:3px}
+.must button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.must .hook{display:block;color:var(--sub);font-size:14.5px;margin-top:2px}
+</style>
+<section class="must" aria-labelledby="must-h"><h2 id="must-h">오늘 이것만은</h2><ol id="must"></ol></section>
+
+<style>
+.bar{position:sticky;top:0;z-index:3;background:var(--bg);padding:14px 0 8px;margin-top:18px;border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:18px;background:var(--bg);font-size:14px;cursor:pointer}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.chip em{font-style:normal;color:var(--sub);font-size:12.5px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true] em{color:inherit;opacity:.7}
+.tools{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);margin-top:8px}
+.tools button{background:none;border:0;color:var(--link);cursor:pointer;min-height:32px;padding:0}
+.relkey{display:inline-flex;gap:6px;align-items:center}
+</style>
+<div class="bar">
+  <div class="chips" id="chips" role="toolbar" aria-label="분류 필터"></div>
+  <div class="tools"><span class="relkey"><span class="rel" data-v="3"><i></i><i></i><i></i></span>내 관심 주제와의 관련도</span><button id="toggle">모두 펼치기</button></div>
+</div>
+
+<style>
+.group{margin-top:26px}
+.group>h2{font-size:13px;font-weight:600;color:var(--sub);margin:0 0 4px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 2px}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--hover)}
+.cbar{align-self:stretch;border-radius:2px;background:var(--c)}
+.t{font-weight:600;line-height:1.45}
+.k{display:block;font-size:13px;font-weight:400;color:var(--sub);margin-top:2px}
+.top .t{font-size:19px}
+details[open] .t{color:var(--link)}
+details.read:not([open]) .t{color:var(--sub);font-weight:400}
+.rel{display:inline-flex;gap:3px}
+.rel i{width:6px;height:16px;border-radius:1px;background:var(--rel-off)}
+.rel[data-v="1"] i:nth-child(-n+1),.rel[data-v="2"] i:nth-child(-n+2),.rel[data-v="3"] i{background:var(--rel)}
+.rel[data-v="0"]{visibility:hidden}
+.body{padding:2px 2px 18px 18px}
+.body p{margin:0 0 10px}
+.why{padding-left:12px;border-left:3px solid var(--ink)}
+.mine{padding-left:12px;border-left:3px solid var(--rel)}
+.why b,.mine b{font-weight:600}
+.src{font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 12px}
+@media (prefers-reduced-motion:no-preference){details[open] .body{animation:op .18s ease-out}@keyframes op{from{opacity:0;transform:translateY(-4px)}}}
+.empty{color:var(--sub);padding:24px 0}
+</style>
+<main id="groups"></main>
+
+<style>
+.memo{margin-top:36px}
+.memo h2{font-size:16px;margin:0 0 6px}
+.memo ul{list-style:none;margin:0;padding:0}
+.memo li{display:grid;grid-template-columns:72px minmax(0,1fr);padding:9px 0;border-bottom:1px solid var(--line)}
+.memo b{font-weight:600;white-space:nowrap}
+footer{margin-top:40px;font-size:13px;color:var(--sub)}
+</style>
+<section class="memo" id="memo-sec"><h2>다음에 볼 것</h2><ul id="memo"></ul></section>
+<footer id="foot"></footer>
+</div>
+
+<!--
+  ===== 예약 작업은 아래 JSON만 채운다. 위의 HTML/CSS/스크립트는 절대 수정하지 않는다. =====
+  section: top(1개, 오늘의 신호) | axis(축별 핵심 3~5) | try(써볼 것 1) | scan(퀵스캔 5~8) | sns(LinkedIn·커뮤니티 화제글 1~3, 없으면 생략) | deep(깊이 읽기 1)
+  cat: agent(에이전트 기술) | data(데이터×에이전트) | ax(AX·일하는 방식) | field(제조·물류·Physical AI — 물류자동화, 교통, 제조시스템, 로봇 포함) | release(모델·도구) | etc
+  kr: true 이면 국내 소식 표시. rel: 0~3 (관심 주제 관련도), rel_tags: 겹치는 관심 주제 이름
+  why = 왜 중요한가, mine = 그래서 나는(내 업무에 적용할 점 또는 해볼 행동). 둘 다 해당될 때만.
+  must: "오늘 이것만은"에 올릴 항목 id 3개 (순서대로), 각 항목 hook = 핵심 수치나 사실 한 줄
+-->
+<script type="application/json" id="data">
+{
+  "date": "2026-12-12",
+  "weekday": "토",
+  "kind": "weekly",
+  "read_min": 12,
+  "headline": "에이전트와 로봇의 성적표가 데모에서 '이동거리·연료·무인 비율' 같은 운영 숫자로 바뀐 한 주",
+  "must": [
+    "t1",
+    "f1",
+    "c1"
+  ],
+  "items": [
+    {
+      "id": "t1",
+      "section": "top",
+      "cat": "field",
+      "kr": true,
+      "title": "이번 주를 관통한 흐름: 현장 자율 시스템이 '얼마나 똑똑한가' 대신 '운영에서 무엇이 줄었나'로 평가받기 시작했다",
+      "hook": "ZTE 자재 이동거리 60%↓, LG엔솔 홀드 로트 분석 92%↓, 롯데·마스오토 연료 약 1만 리터 절감",
+      "summary": "이번 주 제조·물류 현장 소식은 거의 모두 운영 숫자와 함께 나왔다. ZTE 난징 공장은 80개 넘는 에이전트가 자재 배분을 협업해 월 자재 수령 이동거리를 40만 m대에서 약 16만 m로 줄였다고 밝혔고, LG에너지솔루션 브로츠와프 공장은 현장형 에이전트 2종으로 홀드 로트 분석 시간을 약 92% 줄였다. 롯데글로벌로지스·마스오토는 인천-울산 35톤 자율주행 트레일러 정기 운송을 시작하며 무사고와 연료 약 1만 리터 절감을 내세웠고, 자율주행 트럭 업계에는 '운전석이 빈 운행 비율'을 공개하라는 요구가 나왔다. 반대 방향의 숫자도 함께 나왔다. 공장 휴머노이드 27건 중 유료·실생산 투입은 5건뿐이었고, CJ대한통운은 AI 비용이 예상의 몇 배였으며 디팔레타이저 로봇 재학습에 1년이 걸렸다고 털어놨다.",
+      "why": "평가 기준이 '시연 성공'에서 '이동거리·처리량·연료·사람 개입 비율'로 바뀌면, 도입 결정을 내리는 쪽(현장·재무)이 이해하는 언어로 비교가 가능해진다. 동시에 계약 대수나 파일럿 건수처럼 운영 성과가 아닌 숫자를 걸러낼 기준도 생긴다.",
+      "mine": "사내 에이전트·로봇 PoC 보고 양식을 '운영 지표 1개 + 사람 개입 비율 1개 + 총비용'의 3칸으로 통일해 보자. 예를 들어 반송 에이전트라면 자재 이동거리, 수동 개입 건수/시프트, 월 인프라·토큰 비용. 다음 주 PoC 리뷰에서 이 세 칸이 비어 있는 과제부터 짚으면 된다.",
+      "rel": 3,
+      "rel_tags": [
+        "제조시스템",
+        "물류자동화",
+        "교통",
+        "AX"
+      ],
+      "sources": [
+        {
+          "name": "China Daily HK (ZTE)",
+          "url": "https://www.chinadailyhk.com/article/643730"
+        },
+        {
+          "name": "더구루 (LG에너지솔루션)",
+          "url": "https://www.theguru.co.kr/mobile/article.html?no=110205"
+        },
+        {
+          "name": "지디넷코리아 (롯데·마스오토)",
+          "url": "https://zdnet.co.kr/view/?no=20261209174918"
+        },
+        {
+          "name": "FreightWaves (무인 운행 비율)",
+          "url": "https://www.freightwaves.com/news/the-road-to-autonomy-driverless-truck-disclosure"
+        },
+        {
+          "name": "AOPL (공장 휴머노이드 추적)",
+          "url": "https://aopl.tech/blog/humanoid-robots-in-factories-deployment-tracker-who-is-running-pilots-and-where"
+        },
+        {
+          "name": "바이라인네트워크 (CJ대한통운)",
+          "url": "https://byline.network/2026/12/03_cjlogistics-2/"
+        }
+      ]
+    },
+    {
+      "id": "f1",
+      "section": "axis",
+      "cat": "field",
+      "kr": true,
+      "title": "교통·운송: 국내 자율주행 트레일러 정기 운송 개시, 미국은 '무인 운행 비율'과 관제 기록이 쟁점",
+      "hook": "인천-울산 왕복 약 800km 주 5회, 연말 Kodiak·Aurora 무인 목표 앞두고 Bot Auto는 휴스턴-댈러스 무인 상업 운행",
+      "summary": "롯데글로벌로지스와 마스오토는 12월 9일부터 현대차 엑시언트 기반 35톤 자율주행 트레일러로 수출용 조선 기자재를 인천-울산 왕복 약 800km 구간에 주 5회 실어 나르기 시작했고, 내년 초 10대로 늘릴 계획이다. 미국에서는 Samsara가 Aurora·Kodiak·PlusAI 무인 트럭을 사람 운전 차량과 같은 관제 화면에 올리고 자율 구간을 운행기록에서 분리하는 기능을 냈고, The Road to Autonomy는 전체 운행 중 운전석이 빈 운행 비율을 공개하라고 요구했다. Bot Auto는 휴스턴-댈러스 무인 상업 운행을 마쳤지만, 회장 스스로 한 번의 성공이 대규모 운영 준비를 뜻하지 않으며 목표는 '반복 가능성'이라고 선을 그었다. 국내에서는 국토부가 원격관제·안전관리책임자를 갖춘 '자율주행 서비스 사업자' 제도를 만들기로 했다.",
+      "why": "자율주행 운송이 실증에서 정기 노선으로 넘어가면서, 관리 대상이 차량 한 대의 성능이 아니라 '혼합 플릿의 운행 기록과 사람 개입 이력'이 되고 있다.",
+      "mine": "공장 간 셔틀이나 사내 무인 반송을 검토 중이라면 원격관제 요건(국토부 사업자 기준)과 Samsara식 '자율 구간 분리 기록'을 사내 운영 규정 초안에 같이 넣어 두자. 무인 비율·개입 사유를 처음부터 로그로 남기는 것이 나중에 확장 승인을 받는 근거가 된다.",
+      "rel": 3,
+      "rel_tags": [
+        "교통",
+        "물류자동화",
+        "자율주행 트럭"
+      ],
+      "sources": [
+        {
+          "name": "지디넷코리아",
+          "url": "https://zdnet.co.kr/view/?no=20261209174918"
+        },
+        {
+          "name": "FreightWaves (Samsara)",
+          "url": "https://www.freightwaves.com/news/samsara-autonomous-trucks-eld"
+        },
+        {
+          "name": "FreightWaves (무인 비율 공개)",
+          "url": "https://www.freightwaves.com/news/the-road-to-autonomy-driverless-truck-disclosure"
+        },
+        {
+          "name": "Robotics & Automation News (Bot Auto 인터뷰)",
+          "url": "https://roboticsandautomationnews.com/2026/12/11/interview-with-bot-auto-president-brett-suma-the-objective-is-repeatability/108534/"
+        },
+        {
+          "name": "주간경향 (자율주행 서비스 사업자)",
+          "url": "https://weekly.khan.co.kr/article/202612051717001/"
+        }
+      ]
+    },
+    {
+      "id": "f2",
+      "section": "axis",
+      "cat": "field",
+      "kr": true,
+      "title": "제조 시스템: 공장 멀티에이전트가 '관리자 에이전트 + 전문 에이전트 + 사람 승인' 구조로 수렴",
+      "hook": "ZTE 80여 에이전트, NVIDIA FOX 블루프린트, LG엔솔 현장 에이전트 2종, 후지쯔 디지털 트윈 에이전트",
+      "summary": "이번 주 나온 공장 에이전트 사례들은 구조가 닮았다. NVIDIA FOX 블루프린트는 기존 공장 시스템 위에 관리자 에이전트를 두고, 근본원인 분석 에이전트가 리플로우 오븐 온도 같은 설비 시계열과 AOI 불량 데이터를 엮어 근거·시정 조치 보고서를 만들되 단계마다 사람이 승인한다. ZTE는 자재 배분을, LG에너지솔루션은 검사 PC 운영과 생산 현황 관리를 에이전트에 맡겼고, 후지쯔는 계획·검증·실행 에이전트가 지식 그래프로 공정을 정해 디지털 트윈을 자동 조립하는 시범을 12월 시작했다. 국내에서는 인터엑스가 가전 라인 생산성 35%·불량 50% 개선을 내걸고 상장을 준비하고, SK AX는 제조 피지컬 AI 조직과 현장 상주 FDE 팀을 신설했으며, 코난테크놀로지는 12월 11일 경남 제조AX기술센터를 열고 내년 온톨로지 기반 제조 에이전트 출시를 예고했다.",
+      "why": "관리자-전문 에이전트 분업과 단계별 승인이 사실상 공장 에이전트의 기본 설계로 굳어지고 있어, 직접 만들든 사든 비교 기준이 생겼다.",
+      "mine": "사내 공장 에이전트 설계서를 FOX 구조에 대입해 보자. 관리자 에이전트가 어떤 시스템(MES·QMS·설비 히스토리안)을 읽는지, 전문 에이전트별 쓰기 권한이 무엇인지, 사람 승인 지점이 어디인지를 한 장 표로 만들면 벤더 제안과 내재화 범위를 바로 비교할 수 있다.",
+      "rel": 3,
+      "rel_tags": [
+        "제조시스템",
+        "멀티에이전트",
+        "디지털트윈"
+      ],
+      "sources": [
+        {
+          "name": "NVIDIA Developer (FOX)",
+          "url": "https://developer.nvidia.com/blog/how-nvidia-factory-operations-blueprint-coordinates-ai-agents-to-investigate-production-issues/"
+        },
+        {
+          "name": "China Daily HK (ZTE)",
+          "url": "https://www.chinadailyhk.com/article/643730"
+        },
+        {
+          "name": "Fujitsu",
+          "url": "https://global.fujitsu/en-global/pr/news/2026/12/02-01"
+        },
+        {
+          "name": "한국경제 (인터엑스)",
+          "url": "https://www.hankyung.com/article/202612040406i"
+        },
+        {
+          "name": "SK AX 뉴스룸",
+          "url": "https://www.skax.co.kr/company/news-room/20261203-1"
+        },
+        {
+          "name": "아이뉴스24 (코난테크놀로지)",
+          "url": "https://m.inews24.com/v/2032609"
+        }
+      ]
+    },
+    {
+      "id": "a1",
+      "section": "axis",
+      "cat": "agent",
+      "title": "에이전트 기술: '이벤트로 깨어나는 상시형 에이전트'와 '에이전트 자신의 신원'이 같은 주에 자리 잡았다",
+      "hook": "IBM CUGA·LangSmith Managed Agents·Gemini minis + Anthropic WAG·Microsoft Agent 365·AWS credsd",
+      "summary": "IBM CUGA는 크론·웹훅·42종 트리거로 에이전트를 깨워 결과를 Slack 같은 채널로 돌려보내고, LangChain은 메모리·스케줄링·인증·샌드박스를 묶은 Managed Agents를 베타로 냈으며, Google은 자기 업무 메일 계정을 가진 Workspace minis를, Anthropic은 사용자가 없을 때도 일하는 Claude Duet을 한국 포함 150여 개국에 정식 출시했다. 같은 주 신원 쪽에서는 Anthropic이 OpenAI·Okta와 IETF 초안을 낸 Workload Authorization Grant(에이전트가 자기 신원으로 외부 서비스 토큰을 받는 OAuth 방식)를 베타로 공개했고, Microsoft Agent 365는 Claude Code 등 로컬 에이전트 60여 종과 연결된 MCP 서버를 찾아 각각 신원을 주며, AWS credsd는 평문 키 대신 단기 최소 권한 자격증명을 내준다. Harrison Chase는 장시간 에이전트의 상태·승인·소통을 티켓 시스템으로 푸는 패턴을 정리했다.",
+      "why": "에이전트가 사람 호출 없이 일하기 시작하면 '누구 권한으로 무엇을 했나'가 바로 문제가 된다. CISO 조사에서 업무 에이전트의 32%가 공유·사람 계정을 빌려 쓰고 있었다.",
+      "mine": "사내 상시형 에이전트 후보(예: 설비 알람 1차 분류, 일일 생산 실적 요약)를 고를 때 '트리거 이벤트 / 에이전트 전용 계정 / 승인 티켓을 여는 조건' 세 가지를 함께 정의하는 템플릿을 만들자. 사람 계정을 빌려 쓰는 에이전트가 있는지 먼저 목록화하는 것도 이번 달 할 일.",
+      "rel": 3,
+      "rel_tags": [
+        "멀티에이전트",
+        "에이전트 거버넌스",
+        "신원·권한"
+      ],
+      "sources": [
+        {
+          "name": "Hugging Face (IBM CUGA)",
+          "url": "https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up"
+        },
+        {
+          "name": "LangChain (Managed Agents)",
+          "url": "https://www.langchain.com/blog/langsmith-managed-agents"
+        },
+        {
+          "name": "Help Net Security (WAG)",
+          "url": "https://helpnetsecurity.com/2026/12/09/anthropic-workload-authorization-grant-ai-agents"
+        },
+        {
+          "name": "Microsoft Agent 365",
+          "url": "https://techcommunity.microsoft.com/blog/agent-365-blog/whats-new-in-microsoft-agent-365-ignite-2026/4571753"
+        },
+        {
+          "name": "LangChain (티켓 시스템)",
+          "url": "https://www.langchain.com/blog/unreasonable-effectiveness-of-ticketing-systems-for-agents"
+        },
+        {
+          "name": "Creative Strategies (CISO 조사)",
+          "url": "https://creativestrategies.com/research/ai-agents-need-new-processes-and-most-companies-havent-started-building-them/"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "section": "axis",
+      "cat": "data",
+      "title": "데이터 × 에이전트: 컨텍스트 레이어가 데이터 플랫폼의 격전지가 됐지만, '만들었다'와 '에이전트가 읽는다'는 다르다",
+      "hook": "AWS Context·Databricks Genie Ontology·Snowflake 비즈니스 온톨로지 + Interoperable Context 그룹 출범",
+      "summary": "몇 주 사이 AWS Context 정식 출시, Databricks Genie Ontology, Snowflake 비즈니스 온톨로지, Google의 Neo4j 에이전트가 몰려 나와 BigDATAwire는 컨텍스트 레이어를 데이터 업계의 다음 격전지로 짚었다. Notion·Microsoft·OpenAI·Nvidia는 스킬·지침·지식 베이스를 다른 에이전트로 옮길 수 있게 하는 'Interoperable Context' 그룹을 만들었다. 반면 VentureBeat 조사에서 시맨틱 레이어 보유 기업의 78%가 에이전트의 확신에 찬 오답을 겪었고 에이전트는 여전히 주로 RAG로 맥락을 가져왔다. 데이터 엔지니어링 커뮤니티에서는 '쓰기 권한 다음은 에이전트가 쓴 값의 검증'이라는 주장이, 학계에서는 온톨로지·지식 그래프를 에이전트 메모리의 신뢰 계층으로 두자는 Olympia 공동성명과 NYU의 '시맨틱 지도' 제안이 나왔다.",
+      "why": "플랫폼마다 컨텍스트 레이어를 기본 기능으로 주기 시작해, 직접 만들 부분은 '우리 공장의 용어·관계·검증 규칙'으로 좁혀진다. 동시에 레이어를 만들어도 에이전트가 실제로 그 경로를 쓰게 만드는 일은 따로 남는다.",
+      "mine": "온톨로지 로드맵에 '에이전트가 이 레이어를 실제로 호출한 비율'과 '쓰기 전 검증 규칙이 있는 테이블 수'를 지표로 추가하자. 설비·로트·작업지시처럼 에이전트가 쓸 수 있는 테이블부터 '틀린 값의 정의'를 적는 것이 첫 단계다.",
+      "rel": 3,
+      "rel_tags": [
+        "온톨로지",
+        "컨텍스트 레이어",
+        "데이터 품질"
+      ],
+      "sources": [
+        {
+          "name": "BigDATAwire",
+          "url": "https://www.hpcwire.com/bigdatawire/2026/12/08/the-next-big-data-battleground-is-the-context-layer/"
+        },
+        {
+          "name": "The Next Web (Interoperable Context)",
+          "url": "https://thenextweb.com/news/ai-agent-data-consortium-nvidia-openai-microsoft-notion-bloomberg"
+        },
+        {
+          "name": "VentureBeat (시맨틱 레이어 조사)",
+          "url": "https://venturebeat.com/ai/companies-are-building-governed-semantic-layers-most-say-their-ai-agents-are-getting-context-somewhere-else"
+        },
+        {
+          "name": "Data Engineer Things",
+          "url": "https://blog.dataengineerthings.org/2026-gave-agents-write-access-2027-has-to-check-what-they-write-48165cfbf3e7"
+        },
+        {
+          "name": "arXiv (Olympia 공동성명)",
+          "url": "https://arxiv.org/abs/2611.41223"
+        }
+      ]
+    },
+    {
+      "id": "c1",
+      "section": "axis",
+      "cat": "ax",
+      "kr": true,
+      "title": "AX·일하는 방식: 성과를 낸 곳은 '업무 단계를 줄인' 곳, 막힌 곳은 '검증 비용'",
+      "hook": "노션 영업 24단계→6단계, EY 직원 조사 재설계 35%·10명 중 6명 '검증이 더 수고'",
+      "summary": "노션코리아는 자사 영업 흐름을 에이전트 중심으로 다시 짜 단계를 24개에서 6개로, 소요 시간을 100분에서 17분으로 줄였다고 밝혔고, C.H. Robinson은 견적부터 정산까지 수백 개 전문 에이전트를 넣으면서 확장의 열쇠로 '전담 업무 역할'을 꼽았다. KPMG UK는 100개 넘는 에이전트로 FTSE 250 기업 감사를 병행해 봤는데, 일부 영역에서는 AI가 더 좋은 질문을 했지만 깨끗한 데이터가 있는 곳은 드물었다. 반대편 숫자도 뚜렷했다. EY 직원 2만1,500명 조사에서 업무 AI 사용은 95%인데 워크플로를 재설계한 조직은 35%였고 약 10명 중 6명이 검증이 직접 하는 것보다 수고라고 답했으며, HBR 조사는 AI가 개인은 빠르게 하지만 동료 검토 부담을 늘려 팀은 느리게 만들 수 있다고 봤다. 국내 상생형 스마트공장 중소기업은 제조 AI 도입 의향 97.7%에 실제 진행 28.9%였다.",
+      "why": "에이전트 도입의 이익과 비용이 모두 '사람이 검토하는 지점'에 몰린다. 단계를 줄이는 재설계 없이 에이전트만 붙이면 검토 부담이 다른 사람에게 옮겨갈 뿐이다.",
+      "mine": "다음 AX 과제 선정 때 '현재 단계 수 → 목표 단계 수'와 '사람 검토 지점이 몇 개로 줄어드는가'를 필수 항목으로 넣자. 노션 사례처럼 단계 수를 숫자로 적게 하면, 개인 생산성 도구 배포와 업무 재설계 과제가 자연스럽게 구분된다.",
+      "rel": 3,
+      "rel_tags": [
+        "AX",
+        "업무 재설계",
+        "성과 측정"
+      ],
+      "sources": [
+        {
+          "name": "지디넷코리아 (노션코리아)",
+          "url": "https://zdnet.co.kr/view/?no=20261210153407"
+        },
+        {
+          "name": "C.H. Robinson",
+          "url": "https://www.chrobinson.com/en-au/about-us/newsroom/press-releases/2026/gartner-analysis-of-ch-robinson-framework-for-scaling-agentic-ai/"
+        },
+        {
+          "name": "ITPro (KPMG)",
+          "url": "https://www.itpro.com/technology/artificial-intelligence/kpmg-says-ai-asks-better-questions-than-auditors-during-trial-scheme-but-concerns-remain"
+        },
+        {
+          "name": "The Register (EY 직원 조사)",
+          "url": "https://www.theregister.com/ai-and-ml/2026/12/09/most-workers-say-babysitting-ai-agents-is-more-hassle-than-just-doing-the-job/5315621"
+        },
+        {
+          "name": "HBR",
+          "url": "https://hbr.org/2026/12/ai-makes-individuals-faster-but-teams-slower"
+        },
+        {
+          "name": "시대일보 (중기중앙회 조사)",
+          "url": "https://www.sidae.com/article/2026120310240075203"
+        }
+      ]
+    },
+    {
+      "id": "y1",
+      "section": "try",
+      "cat": "release",
+      "title": "주말에 해볼 것: 5.9GB 로컬 모델에 '승인 티켓' 한 단계를 붙인 작은 공장 데이터 에이전트",
+      "hook": "Ternary Bonsai 2.5 27B(Apache 2.0, GGUF·MLX) + 티켓 시스템 패턴",
+      "summary": "PrismML의 Ternary Bonsai 2.5 27B는 27B 모델을 3진 양자화로 5.9GB에 담은 오픈 웨이트 모델로, 여러 번 도구를 호출하는 코딩 에이전트 작업에 맞춰 개선됐고 Ollama·LM Studio·llama.cpp·MLX로 바로 돌릴 수 있다(성능 수치는 제작사 발표 기준). 이번 주 Harrison Chase가 정리한 '에이전트가 사람에게 티켓을 여는' 패턴을 작게 붙여 보면, 로컬 모델이 실행 전에 승인을 요청하는 상시형 에이전트의 축소판을 노트북에서 시험할 수 있다.",
+      "mine": "1시간: (1) Ollama로 Bonsai GGUF를 받는다. (2) 샘플 설비 로그 CSV를 SQLite에 넣고, 모델이 SQL로 이상 구간을 찾게 한다. (3) '조치 제안'은 바로 실행하지 않고 tickets.md 에 한 줄로 적게 해, 사람이 승인 표시를 할 때만 다음 단계를 진행하도록 한다. 응답 시간과 잘못된 SQL 비율을 메모해 클라우드 모델과 비교한다.",
+      "rel": 2,
+      "rel_tags": [
+        "로컬 LLM",
+        "멀티에이전트"
+      ],
+      "sources": [
+        {
+          "name": "Hugging Face (Ternary Bonsai 27B)",
+          "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-27B-gguf"
+        },
+        {
+          "name": "LangChain (티켓 시스템 패턴)",
+          "url": "https://www.langchain.com/blog/unreasonable-effectiveness-of-ticketing-systems-for-agents"
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "section": "scan",
+      "cat": "field",
+      "kr": true,
+      "title": "물류 로봇의 두 가지 숫자: Hai Robotics 누적 계약 2만 대, Stretch 누적 하역 5천만 박스",
+      "summary": "계약 대수와 실제 처리량은 다른 지표다. 같은 주 Fnac Darty는 중고 Skypod 36대에 성수기 임대 로봇 25대를 붙여 하루 처리 라인을 3.5만까지 늘렸다.",
+      "rel": 3,
+      "rel_tags": [
+        "물류자동화"
+      ],
+      "sources": [
+        {
+          "name": "물류신문",
+          "url": "https://www.klnews.co.kr/news/articleView.html?idxno=323919"
+        },
+        {
+          "name": "Boston Dynamics (Business Wire)",
+          "url": "https://www.financialcontent.com/article/bizwire-2026-12-2-boston-dynamics-stretch-robots-have-autonomously-unloaded-50-million-boxes"
+        },
+        {
+          "name": "Robotics 24/7 (Fnac Darty)",
+          "url": "https://www.robotics247.com/article/exotec-helps-european-omnichannel-company-fnac-darty-increase-logistics-capacity-ahead-of-black-friday-2026"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "section": "scan",
+      "cat": "field",
+      "title": "공장 휴머노이드 27건 중 유료·실생산 투입 5건, 중국은 12월 29일부터 다리형 로봇·관절 수출 허가제",
+      "summary": "파일럿 16건, 발표 단계 6건이었다. 중국산 관절에 기대는 휴머노이드 파일럿이라면 조달 리스크까지 계획에 넣어야 한다.",
+      "rel": 2,
+      "rel_tags": [
+        "로봇",
+        "제조시스템"
+      ],
+      "sources": [
+        {
+          "name": "AOPL",
+          "url": "https://aopl.tech/blog/humanoid-robots-in-factories-deployment-tracker-who-is-running-pilots-and-where"
+        },
+        {
+          "name": "Manufacturing Dive",
+          "url": "https://www.manufacturingdive.com/news/how-chinas-tightened-robot-restrictions-impact-us-manufacturing-humanoids-parts/876807/"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "section": "scan",
+      "cat": "field",
+      "kr": true,
+      "title": "모빌테크, 90억 원 국책과제로 AMR·로봇팔을 하나의 AI로 통합 제어…한진 물류터미널 3곳 실증",
+      "summary": "디지털 트윈에서 학습한 AI를 실제 로봇에 옮기며 가상-현실 성능 차이 5% 미만이 목표다. 이기종 로봇 통합 제어가 WCS의 다음 경쟁 지점이라는 흐름과 맞닿는다.",
+      "rel": 3,
+      "rel_tags": [
+        "물류자동화",
+        "Physical AI"
+      ],
+      "sources": [
+        {
+          "name": "디일렉",
+          "url": "https://www.thelec.kr/news/articleView.html?idxno=66547"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "section": "scan",
+      "cat": "field",
+      "kr": true,
+      "title": "광양·여수항, 자율주행 로봇이 드론에 화물을 넘겨 정박 선박까지 배송하는 실증",
+      "summary": "최대 40kg, 약 2주간 40회 이상 배송으로 운영 가능성을 확인한다. 항만 라스트마일의 로봇-드론 핸드오프 사례.",
+      "rel": 2,
+      "rel_tags": [
+        "교통",
+        "항만"
+      ],
+      "sources": [
+        {
+          "name": "시대일보",
+          "url": "https://www.sidae.com/article/2026121008360626584"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "section": "scan",
+      "cat": "release",
+      "kr": true,
+      "title": "Anthropic 'Claude Duet' 한국 포함 150여 개국 정식 출시, Google 'Gemini Agent'도 글로벌 출시",
+      "summary": "사용자가 없을 때도 연결된 앱을 보며 일을 처리하는 능동형 에이전트들이 같은 주에 정식화됐다. 메시지 발송 같은 민감한 행동은 승인을 거친다.",
+      "rel": 2,
+      "rel_tags": [
+        "업무 에이전트"
+      ],
+      "sources": [
+        {
+          "name": "네이트 뉴스",
+          "url": "https://m.news.nate.com/view/20261211n03881"
+        },
+        {
+          "name": "Android Headlines (출시 배경)",
+          "url": "https://www.androidheadlines.com/2026/10/anthropic-claude-duet-ai-agent-launch.html"
+        },
+        {
+          "name": "IT비즈뉴스 (Gemini Agent)",
+          "url": "https://www.itbiznews.com/news/articleView.html?idxno=234368"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "section": "scan",
+      "cat": "agent",
+      "title": "MCP 서버 취약점 100여 개 보고, Kong MCP는 비밀정보 유출 결함 패치",
+      "summary": "빠르게 만든 MCP 서버의 보안 결함이 대거 드러났다. 사내 MCP 서버도 외부 연결 전 점검 목록이 필요하다.",
+      "rel": 2,
+      "rel_tags": [
+        "MCP",
+        "보안"
+      ],
+      "sources": [
+        {
+          "name": "Dark Reading",
+          "url": "https://darkreading.com/vulnerabilities-threats/insecure-vibe-coded-mcp-servers-jeopardizing-ai-ecosystem"
+        },
+        {
+          "name": "Infosecurity Magazine",
+          "url": "https://infosecurity-magazine.com/news/kong-mcp-flaw-ai-coding-secrets"
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "section": "scan",
+      "cat": "release",
+      "title": "오픈 웨이트 큰 모델 연속 공개: Amazon Ergo(1.1조 MoE), MiniMax-M4(가중치 공개 예정), Qwen4-35B-A3B",
+      "summary": "로컬 실행이 가능한 것은 Qwen4-35B-A3B 정도이고, 나머지는 자체 인프라나 클라우드용이다. 벤치마크 수치는 대부분 제작사 발표 기준.",
+      "rel": 2,
+      "rel_tags": [
+        "로컬 LLM"
+      ],
+      "sources": [
+        {
+          "name": "MarkTechPost (Ergo)",
+          "url": "https://www.marktechpost.com/2026/12/01/amazon-ergo-open-weight-coding-model/"
+        },
+        {
+          "name": "GitHub (MiniMax-M4)",
+          "url": "https://github.com/MiniMax-AI/MiniMax-M4"
+        },
+        {
+          "name": "TechNode (Qwen4)",
+          "url": "https://technode.com/2026/12/04/alibaba-opens-qwen4-35b-a3b-with-multimodal-input-and-million-token-context/"
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "section": "scan",
+      "cat": "agent",
+      "title": "EY 조사: 에이전트 운영 조직 99%가 사고·아차사고 경험, 전반적 감시 체계는 6%",
+      "summary": "실행 전 막힌 잘못된 행동까지 포함한 수치이며 심각도는 측정하지 않았다. 41%는 에이전트에게 중요한 사업 결정을 맡기거나 승인하게 한다.",
+      "rel": 2,
+      "rel_tags": [
+        "에이전트 거버넌스"
+      ],
+      "sources": [
+        {
+          "name": "Axios",
+          "url": "https://www.axios.com/2026/12/03/ey-ai-agents-governance-failures-survey"
+        }
+      ]
+    },
+    {
+      "id": "n1",
+      "section": "sns",
+      "cat": "ax",
+      "title": "HN 토론: 'AI는 개인을 빠르게, 팀을 느리게 만든다'",
+      "summary": "HBR 조사(미국 지식노동자 1,021명)를 두고 HN에서 토론이 이어졌다. 고성과 팀은 AI를 많이 쓰면서도 자기 AI 사용이 동료 일을 늘리는지 정기적으로 이야기한다는 대목에 공감이 많았고, 검토 분량이 늘어나는 건 도구 문제가 아니라 리뷰 문화 문제라는 반론도 나왔다. 이번 주 LinkedIn 검색에서는 날짜를 확인할 수 있는 관련 글을 찾지 못해 커뮤니티 토론으로 대신했다.",
+      "mine": "팀 회고 질문에 '내 AI 산출물 때문에 누군가의 검토가 늘었나'를 한 줄 추가해 보자.",
+      "rel": 3,
+      "rel_tags": [
+        "AX"
+      ],
+      "sources": [
+        {
+          "name": "Hacker News",
+          "url": "https://news.ycombinator.com/item?id=50740645"
+        },
+        {
+          "name": "HBR",
+          "url": "https://hbr.org/2026/12/ai-makes-individuals-faster-but-teams-slower"
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "section": "sns",
+      "cat": "release",
+      "title": "HN 토론: '로컬 LLM 개발, 이제 실전에서 되나?'",
+      "summary": "로컬 모델만으로 개발해 본 개발자가 실용 단계에 들어섰다고 주장한 글에 300여 개 댓글이 달렸다. 작은 수정·탐색은 충분하다는 경험담과, 긴 작업에서는 여전히 클라우드 모델과 차이가 크고 하드웨어 비용이 맞지 않는다는 반론이 갈렸다.",
+      "mine": "주말 '써볼 것'의 결과를 이 토론의 기준(작업 길이별 성공률)으로 기록해 두면 사내 하이브리드 구성 논의에 쓸 수 있다.",
+      "rel": 2,
+      "rel_tags": [
+        "로컬 LLM"
+      ],
+      "sources": [
+        {
+          "name": "Hacker News",
+          "url": "https://news.ycombinator.com/item?id=50806994"
+        },
+        {
+          "name": "원문 블로그",
+          "url": "https://blog.klabbet.com/2026/12/07/local-llm-development-is-here/"
+        }
+      ]
+    },
+    {
+      "id": "d1",
+      "section": "deep",
+      "cat": "ax",
+      "title": "이번 주 가장 좋았던 글: Latent Space 'AI 시스템 엔지니어링이 필요한 이유' — 제약 이론과 리틀의 법칙으로 에이전트 병목 보기",
+      "summary": "swyx는 'AI가 그렇게 생산적이라면 왜 아직 더 부자가 되지 않았나'라는 질문에서 출발해, 에이전트 실패를 지능·효율·맥락·처리량 네 가지 한계로 나눠 진단하자고 제안한다. 골드랫의 제약 이론, 리틀의 법칙과 킹먼 공식으로 작업 대기열을 분석하면, 에이전트가 빨라져도 사람 검토 같은 병목 공정에서 대기가 늘어 전체 처리량이 오르지 않는다는 점이 드러난다. 이번 주 EY·HBR의 '검증 비용' 조사와 정확히 같은 지점을 공정 관리 언어로 설명한다.",
+      "mine": "제조 출신에게 가장 익숙한 언어로 쓰인 에이전트 글이다. 사내 AX 과제 하나를 골라 '도착률·처리 시간·검토 대기'를 리틀의 법칙으로 적어 보고, 병목이 에이전트인지 사람 검토인지 먼저 확인한 뒤 투자 위치를 정하자.",
+      "rel": 3,
+      "rel_tags": [
+        "AX",
+        "성과 측정",
+        "멀티에이전트"
+      ],
+      "sources": [
+        {
+          "name": "Latent Space",
+          "url": "https://latent.space/p/aisys/"
+        }
+      ]
+    }
+  ],
+  "memo": [
+    {
+      "when": "12월 중순",
+      "text": "인터엑스 코스닥 상장, NVIDIA Nemotron 3.5 Decision 가중치 공개, Collate 지식 그래프 정식 출시"
+    },
+    {
+      "when": "12/29",
+      "text": "중국 다리형 로봇·관절 수출 허가제 시행. 국내외 휴머노이드 업체의 조달 대응"
+    },
+    {
+      "when": "12/31",
+      "text": "Kodiak I-45 IKEA 무인 운행 개시, Aurora 연말 무인 트럭 200대 목표 달성 여부와 무인 운행 비율 공개 여부"
+    },
+    {
+      "when": "12월 말",
+      "text": "중기부 '중소제조 특화 멀티 AI 에이전트' 12개 과제 실증 종료. 어떤 업무에서 작동했는지 결과 확인"
+    },
+    {
+      "when": "1/6~9",
+      "text": "CES 2027. 공급망·물류 부문 수상작과 공장·물류 휴머노이드의 실제 운영 데이터 공개 여부"
+    },
+    {
+      "when": "1월 말",
+      "text": "IFOY 2027 도르트문트 실측 테스트. 트럭 상하차 로봇의 실측 처리량"
+    },
+    {
+      "when": "계속",
+      "text": "Interoperable Context 초안 스펙과 Anthropic·Google 합류 여부, WAG의 IETF 채택과 MCP 다음 스펙(2027년 3월 30일 목표)의 인가 방식"
+    }
+  ]
+}
+</script>
+
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
+const CATS={agent:'에이전트 기술',data:'데이터×에이전트',ax:'AX·일하는 방식',field:'제조·물류·Physical AI',release:'모델·도구',etc:'기타'};
+const SECS=[['top','오늘의 신호'],['axis','축별 핵심'],['try','이번 주 써볼 것'],['scan','퀵스캔'],['sns','LinkedIn·커뮤니티에서'],['deep','깊이 읽기']];
+const items=D.items||[];
+const byId=Object.fromEntries(items.map(x=>[x.id,x]));
+const kind=D.kind==='weekly'?'위클리':'데일리';
+const [y,m,d]=(D.date||'').split('-').map(Number);
+
+document.title=`AI ${kind} 브리핑 · ${D.date}`;
+document.getElementById('title').textContent=D.headline||`AI ${kind} 브리핑`;
+document.getElementById('meta').textContent=`${m}월 ${d}일 ${D.weekday||''}요일 ${kind} · ${items.length}건 · 약 ${D.read_min||10}분`+(D.sample?' · 예시 데이터':'');
+
+document.getElementById('must').innerHTML=(D.must||[]).map(id=>byId[id]).filter(Boolean).map(x=>
+  `<li><button data-go="${esc(x.id)}">${esc(x.title)}</button><span class="hook">${esc(x.hook||'')}</span></li>`).join('');
+
+const used=Object.keys(CATS).filter(c=>items.some(x=>x.cat===c));
+const mineN=items.filter(x=>x.rel>=2).length;
+document.getElementById('chips').innerHTML=
+  `<button class="chip" aria-pressed="true" data-f="all">전체 <em>${items.length}</em></button>`+
+  `<button class="chip" aria-pressed="false" data-f="mine" style="--c:var(--rel)"><i></i>내 관심 <em>${mineN}</em></button>`+
+  used.map(c=>`<button class="chip" aria-pressed="false" data-f="${c}" style="--c:var(--c-${c})"><i></i>${CATS[c]} <em>${items.filter(x=>x.cat===c).length}</em></button>`).join('');
+
+const row=x=>{
+  const k=[CATS[x.cat],x.kr?'국내':'',...(x.rel_tags||[])].filter(Boolean).join(' · ');
+  return `<details id="${esc(x.id)}" data-cat="${esc(x.cat)}" data-rel="${x.rel|0}" class="${x.section==='top'?'top':''}" style="--c:var(--c-${esc(x.cat)})">
+  <summary><span class="cbar"></span><span class="t">${esc(x.title)}<span class="k">${esc(k)}</span></span><span class="rel" data-v="${x.rel|0}" aria-label="관련도 ${x.rel|0}/3"><i></i><i></i><i></i></span></summary>
+  <div class="body"><p>${esc(x.summary)}</p>${x.why?`<p class="why"><b>왜 중요한가</b> ${esc(x.why)}</p>`:''}${x.mine?`<p class="mine"><b>그래서 나는</b> ${esc(x.mine)}</p>`:''}
+  <div class="src">${(x.sources||[]).map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}</div></div></details>`};
+document.getElementById('groups').innerHTML=SECS.map(([s,label])=>{
+  const xs=items.filter(x=>x.section===s); if(!xs.length) return '';
+  return `<section class="group" data-s="${s}"><h2>${label}</h2>${xs.map(row).join('')}</section>`}).join('')+'<p class="empty" id="empty" hidden>이 분류에 해당하는 소식이 없습니다.</p>';
+
+const memo=D.memo||[];
+document.getElementById('memo').innerHTML=memo.map(x=>`<li><b>${esc(x.when)}</b><span>${esc(x.text)}</span></li>`).join('');
+if(!memo.length) document.getElementById('memo-sec').hidden=true;
+document.getElementById('foot').textContent='매일 새벽 Claude가 자동으로 정리합니다. 수치는 원문 링크에서 확인하세요.';
+
+const dets=[...document.querySelectorAll('#groups details')];
+const key='read-'+D.date; let read={};
+try{read=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+dets.forEach(el=>{ if(read[el.id]) el.classList.add('read');
+  el.addEventListener('toggle',()=>{ if(el.open){ read[el.id]=1; el.classList.add('read'); try{localStorage.setItem(key,JSON.stringify(read))}catch(e){} } }) });
+const top=dets.find(el=>el.classList.contains('top')); if(top) top.open=true;
+
+const chips=[...document.querySelectorAll('.chip')];
+function filter(f){
+  dets.forEach(el=>el.hidden=!(f==='all'||(f==='mine'?+el.dataset.rel>=2:el.dataset.cat===f)));
+  document.querySelectorAll('.group').forEach(g=>g.hidden=![...g.querySelectorAll('details')].some(el=>!el.hidden));
+  document.getElementById('empty').hidden=dets.some(el=>!el.hidden);
+}
+chips.forEach(b=>b.addEventListener('click',()=>{chips.forEach(c=>c.setAttribute('aria-pressed',c===b));filter(b.dataset.f)}));
+
+const tg=document.getElementById('toggle');
+tg.addEventListener('click',()=>{const open=tg.textContent==='모두 펼치기';dets.forEach(el=>{if(!el.hidden)el.open=open});tg.textContent=open?'모두 접기':'모두 펼치기'});
+
+document.getElementById('must').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;
+  chips[0].click();const el=document.getElementById(b.dataset.go);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}});
+
+fetch('../briefings.json').then(r=>r.ok?r.json():[]).then(list=>{
+  const i=list.findIndex(x=>x.date===D.date&&x.kind===D.kind); if(i<0) return;
+  const link=(el,x,label)=>{if(!x)return;el.href=`../${x.kind}/${x.date}.html`;el.textContent=label;el.hidden=false};
+  link(document.getElementById('prev'),list[i+1],'← 이전 브리핑');
+  link(document.getElementById('next'),list[i-1],'다음 브리핑 →');
+}).catch(()=>{});
+}
+</script>
+<style>html{scroll-padding-top:110px}</style>
+</body>
+</html>
