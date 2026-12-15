@@ -25,14 +25,18 @@ industry  AI 업계: 주요 회사의 큰 움직임. 투자·M&A·정책은 판�
 토 weekly 위클리 리뷰
 일 deep   심층 리포트 2편
 
-[평일 데일리 — 5분 안팎]
+[평일 데일리 — 6분 안팎]
 1. 포커스 (section "focus", 1~2개): 그날 분야에서 가장 의미 있는 흐름.
    - title, dek(한 줄 요지), body(문단 3~5개: 무슨 일 → 배경·맥락 → 의미), why, mine, sources.
    - 보도자료 요약이 아니라 이해되게 설명하는 글. 그 분야를 매일 보지 않는 사람도 맥락을 잡을 수 있게 배경을 짧게 넣는다.
    - 포커스 분야는 일주일에 한 번 돌아오므로, 지난주 같은 요일 이후 1주일 동안의 소식과 긴 글에서 고른다.
-2. 분야별 한 줄 (section "radar"): 포커스가 아닌 분야마다 최대 1개. title, summary(1~2문장), sources. 최근 48시간(월요일은 72시간) 소식. 새 소식이 없는 분야는 넣지 않는다. 보통 5~7줄.
-3. 오늘 해볼 것 (section "try", 0~1개, 금요일은 필수): 30분~1시간에 해볼 수 있는 것. mine 에 구체적인 행동.
-4. memo: 이어서 볼 것 1~3줄(다음 포커스 예고나 지켜볼 일정).
+2. 관련 연구·논문 (section "paper", 정확히 1개): 포커스 분야의 최근 연구 한 편(arXiv, 학회 논문, 기업·대학 연구소 보고서).
+   - title, by(저자·소속), venue(게재처와 날짜), summary(무엇을 풀려는 연구인가), method(어떻게), finding(무엇을 보였나), limit(한계·주의점), mine, sources(논문 링크 필수).
+   - 최근 3개월 이내 우선, 영향력이 큰 연구면 1년 이내까지. 실제 논문 페이지를 열어 초록·결론을 확인한 것만 쓴다. 수식·전문용어는 풀어서.
+   - 검색 경로 예: arXiv(cs.AI, cs.RO, cs.MA 등), Hugging Face Daily Papers, Semantic Scholar, Google Scholar, Papers with Code, 기업 연구소 블로그(DeepMind, Microsoft Research, NVIDIA Research 등), 분야 학회(물류·교통: Transportation Science, TRB / 제조: IEEE CASE, Journal of Manufacturing Systems 등).
+3. 분야별 한 줄 (section "radar"): 포커스가 아닌 분야마다 최대 1개. title, summary(1~2문장), sources. 최근 48시간(월요일은 72시간) 소식. 새 소식이 없는 분야는 넣지 않는다. 보통 5~7줄.
+4. 오늘 해볼 것 (section "try", 0~1개, 금요일은 필수): 30분~1시간에 해볼 수 있는 것. mine 에 구체적인 행동.
+5. memo: 이어서 볼 것 1~3줄(다음 포커스 예고나 지켜볼 일정).
 - 국내 소식은 별도 섹션 없이 포커스나 레이더 안에서 하루 최소 1건(kr: true).
 
 [토요일 위클리 리뷰 — 10~15분]
@@ -51,7 +55,7 @@ industry  AI 업계: 주요 회사의 큰 움직임. 투자·M&A·정책은 판�
 - 리포트 하나는 8~10분 분량. 확인되지 않은 수치는 쓰지 않는다.
 
 [탐색 방법]
-1. 분야마다 따로 검색한다. 평일에는 포커스 분야를 최소 4회(실무자·엔지니어링 글, LinkedIn 포함), 나머지 분야는 1회씩 훑는다.
+1. 분야마다 따로 검색한다. 평일에는 포커스 분야를 최소 4회(실무자·엔지니어링 글, LinkedIn 포함)에 논문 검색 2회 이상, 나머지 분야는 1회씩 훑는다.
 2. 출처 참고 목록(여기에 한정하지 않는다):
    - 실무·분석: Anthropic/OpenAI/Google DeepMind 블로그와 공식 문서·가이드, Simon Willison, Latent Space, Interconnects, Martin Fowler, a16z, Hugging Face, LangChain·LlamaIndex, Databricks·Snowflake 블로그, Hacker News 상위글
    - 뉴스레터: Ben's Bites, TLDR AI, The Batch, Import AI
