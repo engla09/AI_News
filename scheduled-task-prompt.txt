@@ -25,7 +25,7 @@ industry  AI 업계: 주요 회사의 큰 움직임. 투자·M&A·정책은 판�
 토 weekly 위클리 리뷰
 일 deep   심층 리포트 2편
 
-[평일 데일리 — 6분 안팎]
+[평일 데일리 — 7분 안팎]
 1. 포커스 (section "focus", 1~2개): 그날 분야에서 가장 의미 있는 흐름.
    - title, dek(한 줄 요지), body(문단 3~5개: 무슨 일 → 배경·맥락 → 의미), why, mine, sources.
    - 보도자료 요약이 아니라 이해되게 설명하는 글. 그 분야를 매일 보지 않는 사람도 맥락을 잡을 수 있게 배경을 짧게 넣는다.
@@ -35,15 +35,16 @@ industry  AI 업계: 주요 회사의 큰 움직임. 투자·M&A·정책은 판�
    - 최근 3개월 이내 우선, 영향력이 큰 연구면 1년 이내까지. 실제 논문 페이지를 열어 초록·결론을 확인한 것만 쓴다. 수식·전문용어는 풀어서.
    - 검색 경로 예: arXiv(cs.AI, cs.RO, cs.MA 등), Hugging Face Daily Papers, Semantic Scholar, Google Scholar, Papers with Code, 기업 연구소 블로그(DeepMind, Microsoft Research, NVIDIA Research 등), 분야 학회(물류·교통: Transportation Science, TRB / 제조: IEEE CASE, Journal of Manufacturing Systems 등).
 3. 분야별 한 줄 (section "radar"): 포커스가 아닌 분야마다 최대 1개. title, summary(1~2문장), sources. 최근 48시간(월요일은 72시간) 소식. 새 소식이 없는 분야는 넣지 않는다. 보통 5~7줄.
-4. 오늘 해볼 것 (section "try", 0~1개, 금요일은 필수): 30분~1시간에 해볼 수 있는 것. mine 에 구체적인 행동.
-5. memo: 이어서 볼 것 1~3줄(다음 포커스 예고나 지켜볼 일정).
+4. 요즘 많이 회자되는 것 (section "buzz", 2~4개): 아래 [화제 점검]에서 실제로 많이 회자된 것으로 확인된 글·토론. title, summary(무슨 얘기가 오가는지, 반론 포함 1~2문장), signal(화제 근거 수치), sources. 포커스·레이더와 겹치는 화제는 buzz 에 다시 넣지 말고 그 항목에 signal 만 붙인다.
+5. 오늘 해볼 것 (section "try", 0~1개, 금요일은 필수): 30분~1시간에 해볼 수 있는 것. mine 에 구체적인 행동.
+6. memo: 이어서 볼 것 1~3줄(다음 포커스 예고나 지켜볼 일정).
 - 국내 소식은 별도 섹션 없이 포커스나 레이더 안에서 하루 최소 1건(kr: true).
 
 [토요일 위클리 리뷰 — 10~15분]
 이번 주 월~금 daily 파일을 먼저 읽고, 빠진 큰 소식은 추가로 검색해서 한 주를 정리한다.
 - flows (2~3개): 여러 분야의 소식을 잇는 이번 주 흐름. 분야를 넘나드는 연결을 보여주는 것이 핵심.
 - sectors: ax, agent, data, logistics, mfg, model, howto, industry 순서로 분야마다 1개. status(이번 주 한 문장 판정), summary(2~4문장), news(핵심 소식 2~4개). 조용했던 분야는 "조용했다"고 짧게 쓰고, industry 는 큰 일이 없으면 생략.
-- sns (0~3개): LinkedIn·커뮤니티에서 화제가 된 실무자 글.
+- sns (3~5개): 이번 주 커뮤니티·SNS에서 가장 많이 회자된 글·토론. 각 항목에 signal(화제 근거)과 오간 반론을 함께. 이번 주 daily 의 buzz 를 바탕으로 한 주 단위로 다시 순위를 매긴다.
 - try: 주말에 해볼 것 1개.
 - deep_next (정확히 2개): 내일 심층 리포트 주제. 고르는 기준은 이번 주 가장 중요했던 흐름 중 깊게 볼 자료가 충분한 것. 두 주제는 서로 다른 분야로.
 - memo: 다음 주에 지켜볼 것.
@@ -54,18 +55,29 @@ industry  AI 업계: 주요 회사의 큰 움직임. 투자·M&A·정책은 판�
 - blocks 권장 흐름: 무슨 일이 일어나고 있나 → 어떻게 여기까지 왔나(timeline) → 관점과 쟁점(compare, 서로 다른 시각을 공정하게) → 산업·현장에 주는 의미 → 아직 열린 질문(list).
 - 리포트 하나는 8~10분 분량. 확인되지 않은 수치는 쓰지 않는다.
 
+[화제 점검 — 매일 가장 먼저, 반드시 수행]
+목적: 실제로 업계에서 많이 회자되는 것을 놓치지 않고, 그 근거를 독자가 확인할 수 있게 한다.
+1. 사용자 수집함: 저장소의 inbox.md 와 inbox/ 폴더(사용자가 올린 스크린샷 이미지)를 가장 먼저 읽는다. 이미지는 Read 도구로 열어 글쓴이·요지를 파악한다. 사용자가 직접 골라 온 것이므로 우선 반영(포커스·buzz·레이더 중 맞는 곳, signal 은 "직접 수집"). 반영 후 inbox.md 의 해당 줄과 이미지 파일명·요지를 inbox-archive.md 에 기록하고, inbox.md 에서는 지우고 이미지는 inbox/archive/ 로 옮긴다.
+2. 점수가 보이는 곳을 직접 열어(WebFetch) AI 관련 상위 항목과 수치를 기록한다:
+   - Hacker News 첫 페이지 news.ycombinator.com (점수·댓글 수)
+   - GeekNews news.hada.io (점수·댓글 수, 국내 개발자 화제)
+   - Hugging Face Papers huggingface.co/papers (추천 수)
+   - Latent Space AI News latent.space/news (평일 발행, 업계 화제 요약)
+   - GitHub Trending github.com/trending (오늘 별 수)
+3. Reddit 은 직접 열람이 막혀 있으므로 검색으로 r/LocalLLaMA, r/ClaudeAI, r/OpenAI, r/AI_Agents 의 최근 화제를 확인한다.
+4. LinkedIn: "주제어 + linkedin" 으로 검색해 linkedin.com/posts, linkedin.com/pulse 결과 중 날짜가 최근 2주 이내로 확인되는 글만 쓴다. sources/follow.md 의 사람 이름으로도 검색한다. 반응 수가 보이면 signal 에 쓴다.
+5. Threads·X 는 자동 열람과 검색이 모두 막혀 있다. 다른 매체·커뮤니티가 "Threads/X에서 화제"라고 재인용한 것과 사용자 수집함으로만 다룬다. 확인하지 못한 화제를 추정해서 쓰지 않는다.
+6. 이렇게 모은 화제 후보 중 AI 관련 상위 것(예: HN 300점 이상, GeekNews 상위 5위, HF 논문 상위 3편)은 브리핑 어딘가(포커스·논문·buzz·레이더)에 반영하고 signal 에 근거를 적는다. 단순 가십이나 이미 다룬 것만 뺀다.
+
 [탐색 방법]
 1. 분야마다 따로 검색한다. 평일에는 포커스 분야를 최소 4회(실무자·엔지니어링 글, LinkedIn 포함)에 논문 검색 2회 이상, 나머지 분야는 1회씩 훑는다.
 2. 출처 참고 목록(여기에 한정하지 않는다):
-   - 실무·분석: Anthropic/OpenAI/Google DeepMind 블로그와 공식 문서·가이드, Simon Willison, Latent Space, Interconnects, Martin Fowler, a16z, Hugging Face, LangChain·LlamaIndex, Databricks·Snowflake 블로그, Hacker News 상위글
+   - 실무·분석: Anthropic/OpenAI/Google DeepMind 블로그와 공식 문서·가이드, Simon Willison, Latent Space, Interconnects, Martin Fowler, a16z, Hugging Face, LangChain·LlamaIndex, Databricks·Snowflake 블로그
    - 뉴스레터: Ben's Bites, TLDR AI, The Batch, Import AI
    - 물류·제조·교통: The Robot Report, Supply Chain Dive, Modern Materials Handling, FreightWaves, DC Velocity, Manufacturing Dive, Automation World, IEEE Spectrum, ITS International
-   - 국내: GeekNews(news.hada.io), 삼성SDS·SK AX·LG CNS 인사이트, 전자신문, AI타임스, 물류신문, 카고뉴스, 로봇신문, 교통신문
-3. LinkedIn: "주제어 + linkedin" 형태로 검색해 linkedin.com/posts, linkedin.com/pulse 결과에서 날짜가 최근 2주 이내로 확인되는 글만 쓴다. 저장소의 sources/follow.md 에 적힌 사람 이름으로도 검색한다.
-4. Threads·X 는 직접 열 수 없으므로 GeekNews, Hacker News, Reddit(r/LocalLLaMA, r/AI_Agents, r/ClaudeAI), 브런치·메일리 뉴스레터에서 많이 공유되는 글로 간접 확인한다.
-5. 저장소의 inbox.md 에 사용자가 붙여둔 링크·메모가 있으면 가장 먼저 읽고, 해당 분야 포커스·레이더나 위클리에 반영한 뒤 그 줄을 inbox-archive.md 로 옮긴다.
-6. 중복 방지: briefings.json 과 최근 7일치 브리핑 파일을 먼저 읽고, 이미 다룬 소식은 새 진전이 없으면 제외한다.
-7. 모든 항목에 실제 출처 URL. 원문 문장을 옮기지 말고 요약·재서술. 이모지 없이.
+   - 국내: GeekNews, 요즘IT, 브런치·메일리 뉴스레터, 삼성SDS·SK AX·LG CNS 인사이트, 전자신문, AI타임스, 물류신문, 카고뉴스, 로봇신문, 교통신문
+3. 중복 방지: briefings.json 과 최근 7일치 브리핑 파일을 먼저 읽고, 이미 다룬 소식은 새 진전이 없으면 제외한다.
+4. 모든 항목에 실제 출처 URL. 원문 문장을 옮기지 말고 요약·재서술. 이모지 없이.
 
 [저장 & GitHub 업로드 — 반드시 수행]
 날짜는 한국시간 기준 오늘 YYYY-MM-DD, 요일로 kind 를 정한다(월~금 daily, 토 weekly, 일 deep).

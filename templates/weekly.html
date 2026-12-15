@@ -45,6 +45,7 @@ h2.sec{font-size:13.5px;font-weight:600;color:var(--sub);margin:40px 0 10px;padd
 .memo li{display:grid;grid-template-columns:76px minmax(0,1fr);padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .memo b{font-weight:600;white-space:nowrap}
 footer{margin-top:40px;font-size:13px;color:var(--sub)}
+.sig{display:inline-block;font-size:12px;font-weight:600;color:var(--mark);border:1px solid currentColor;border-radius:10px;padding:0 8px;line-height:1.6;margin-left:8px;vertical-align:2px}
 </style>
 </head>
 <body>
@@ -81,7 +82,7 @@ footer{margin-top:40px;font-size:13px;color:var(--sub)}
 <header class="head"><div class="kick" id="kick"></div><h1 id="title"></h1><div class="meta" id="meta"></div></header>
 <section id="flows-sec"><h2 class="sec">이번 주를 관통한 흐름</h2><div id="flows"></div></section>
 <section id="sectors-sec"><h2 class="sec">분야별로 무엇이 움직였나</h2><div id="sectors"></div></section>
-<section id="sns-sec" class="sns"><h2 class="sec">LinkedIn·커뮤니티에서 화제가 된 글</h2><div id="sns"></div></section>
+<section id="sns-sec" class="sns"><h2 class="sec">이번 주 커뮤니티·SNS에서 화제가 된 것</h2><div id="sns"></div></section>
 <section id="try-sec"><h2 class="sec">주말에 해볼 것</h2><div id="try"></div></section>
 <section id="next-sec"><h2 class="sec">내일 심층 리포트에서 다룰 두 가지</h2><div class="next"><ol id="deepnext"></ol></div></section>
 <section class="memo" id="memo-sec"><h2 class="sec">다음 주에 지켜볼 것</h2><ul id="memo"></ul></section>
@@ -94,7 +95,7 @@ footer{margin-top:40px;font-size:13px;color:var(--sub)}
   flows (2~3개): 여러 소식을 잇는 이번 주 흐름. title, cats(관련 분야 배열), body(문단 2~3개), mine, sources
   sectors (분야마다 1개, 아래 순서): cat, status(이번 주 한 문장 판정), summary(2~4문장), news([{title, note, source, url, kr}] 2~4개)
       순서: ax, agent, data, logistics, mfg, model, howto, industry
-  sns (0~3개): title, summary, mine, sources
+  sns (3~5개): 이번 주 많이 회자된 글·토론. title, summary(무슨 얘기가 오갔는지, 반론 포함), signal(화제 근거), mine, sources
   try (선택): title, summary, mine, sources
   deep_next (정확히 2개): 일요일 심층 리포트 주제. title, reason(왜 이 주제인가 한두 문장)
   memo: 다음 주에 지켜볼 것 [{when, text}]
@@ -121,7 +122,7 @@ footer{margin-top:40px;font-size:13px;color:var(--sub)}
     {"cat":"howto","status":"'길게 지시하지 말고 판단 기준을 주라'가 화두","summary":"모델사 엔지니어들이 최신 모델에는 세부 절차보다 목표·제약·예시가 낫다는 경험을 공유했다.","news":[{"title":"프롬프트 작성 가이드 업데이트","note":"","source":"예시","url":"https://example.com"}]}
   ],
   "sns": [
-    {"title":"'에이전트 도입은 권한 단계 설계가 먼저'라는 실무 리더의 글","summary":"규제 산업에서 결정 권한을 단계별로 넘긴 경험을 정리했다. 댓글에서는 단계별 감사 로그 방식이 많이 공유됐다.","mine":"권한 단계 정의를 전략 문서에 반영.","sources":[{"name":"LinkedIn 예시","url":"https://example.com"}]}
+    {"title":"'에이전트 도입은 권한 단계 설계가 먼저'라는 실무 리더의 글","signal":"LinkedIn 반응 3천+","summary":"규제 산업에서 결정 권한을 단계별로 넘긴 경험을 정리했다. 댓글에서는 단계별 감사 로그 방식이 많이 공유됐다.","mine":"권한 단계 정의를 전략 문서에 반영.","sources":[{"name":"LinkedIn 예시","url":"https://example.com"}]}
   ],
   "try": {"title":"개인 에이전트에 매주 반복 업무 하나 맡겨 보기","summary":"예약 실행 기능으로 주간 보고 초안을 만들게 해 보기.","mine":"월요일 아침 실행, 지난주 메일·일정 요약 → 초안까지만.","sources":[{"name":"예시","url":"https://example.com"}]},
   "deep_next": [
@@ -145,6 +146,7 @@ const ROTA=[['월','ax','AX'],['화','agent','에이전트·데이터'],['수','
 const FOCUS={ax:'AX·일하는 방식',agent:'에이전트·데이터',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스·잘 쓰는 법'};
 const KIND={daily:'데일리',weekly:'위클리 리뷰',deep:'심층 리포트'};
 const lab=c=>`<span class="lab" style="--c:var(--c-${esc(c)})">${esc(CATS[c]||c)}</span>`;
+const sig=x=>x.signal?`<span class="sig">${esc(x.signal)}</span>`:'';
 const srcs=a=>(a||[]).length?`<div class="src">${a.map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}</div>`:'';
 const callouts=x=>(x.why?`<div class="why"><b>왜 중요한가</b>${esc(x.why)}</div>`:'')+(x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:'');
 const [Y,M,DD]=(D.date||'2026-01-01').split('-').map(Number);
@@ -185,7 +187,7 @@ $('sectors').innerHTML=se.map(x=>`<section class="sector" style="--c:var(--c-${e
   ${(x.news||[]).length?`<ul>${x.news.map(n=>`<li><a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">${esc(n.title)}</a>${n.kr?'<span class="kr">국내</span>':''}${n.note?` <span>· ${esc(n.note)}</span>`:''}${n.source?` <span>(${esc(n.source)})</span>`:''}</li>`).join('')}</ul>`:''}</section>`).join('');
 if(!se.length)$('sectors-sec').hidden=true;
 const sn=D.sns||[];
-$('sns').innerHTML=sn.map(x=>`<article><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:''}${srcs(x.sources)}</article>`).join('');
+$('sns').innerHTML=sn.map(x=>`<article><h3>${esc(x.title)}${sig(x)}</h3><p>${esc(x.summary)}</p>${x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:''}${srcs(x.sources)}</article>`).join('');
 if(!sn.length)$('sns-sec').hidden=true;
 const t=D.try;
 if(t&&t.title){$('try').innerHTML=`<div class="try"><h3>${esc(t.title)}</h3><p>${esc(t.summary)}</p>${t.mine?`<div class="mine"><b>이렇게 해보기</b>${esc(t.mine)}</div>`:''}${srcs(t.sources)}</div>`}else $('try-sec').hidden=true;

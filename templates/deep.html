@@ -45,6 +45,7 @@ h2.sec{font-size:13.5px;font-weight:600;color:var(--sub);margin:40px 0 10px;padd
 .memo li{display:grid;grid-template-columns:76px minmax(0,1fr);padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .memo b{font-weight:600;white-space:nowrap}
 footer{margin-top:40px;font-size:13px;color:var(--sub)}
+.sig{display:inline-block;font-size:12px;font-weight:600;color:var(--mark);border:1px solid currentColor;border-radius:10px;padding:0 8px;line-height:1.6;margin-left:8px;vertical-align:2px}
 </style>
 </head>
 <body>
@@ -139,6 +140,7 @@ const ROTA=[['월','ax','AX'],['화','agent','에이전트·데이터'],['수','
 const FOCUS={ax:'AX·일하는 방식',agent:'에이전트·데이터',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스·잘 쓰는 법'};
 const KIND={daily:'데일리',weekly:'위클리 리뷰',deep:'심층 리포트'};
 const lab=c=>`<span class="lab" style="--c:var(--c-${esc(c)})">${esc(CATS[c]||c)}</span>`;
+const sig=x=>x.signal?`<span class="sig">${esc(x.signal)}</span>`:'';
 const srcs=a=>(a||[]).length?`<div class="src">${a.map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}</div>`:'';
 const callouts=x=>(x.why?`<div class="why"><b>왜 중요한가</b>${esc(x.why)}</div>`:'')+(x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:'');
 const [Y,M,DD]=(D.date||'2026-01-01').split('-').map(Number);

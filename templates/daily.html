@@ -45,6 +45,7 @@ h2.sec{font-size:13.5px;font-weight:600;color:var(--sub);margin:40px 0 10px;padd
 .memo li{display:grid;grid-template-columns:76px minmax(0,1fr);padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .memo b{font-weight:600;white-space:nowrap}
 footer{margin-top:40px;font-size:13px;color:var(--sub)}
+.sig{display:inline-block;font-size:12px;font-weight:600;color:var(--mark);border:1px solid currentColor;border-radius:10px;padding:0 8px;line-height:1.6;margin-left:8px;vertical-align:2px}
 </style>
 </head>
 <body>
@@ -81,6 +82,7 @@ footer{margin-top:40px;font-size:13px;color:var(--sub)}
 <main id="focus"></main>
 <section id="paper-sec"><div id="paper"></div></section>
 <section id="try-sec"><h2 class="sec">오늘 해볼 것</h2><div id="try"></div></section>
+<section id="buzz-sec"><h2 class="sec">요즘 많이 회자되는 것</h2><ul class="radar buzz" id="buzz"></ul></section>
 <section id="radar-sec"><h2 class="sec">분야별 한 줄</h2><ul class="radar" id="radar"></ul></section>
 <section class="memo" id="memo-sec"><h2 class="sec">이어서 볼 것</h2><ul id="memo"></ul></section>
 <footer id="foot"></footer>
@@ -95,9 +97,11 @@ footer{margin-top:40px;font-size:13px;color:var(--sub)}
     paper (정확히 1개) 포커스 분야의 연구·논문. title, by(저자·소속), venue(학회·arXiv·기업 연구소 등과 날짜), summary(무엇을 풀려는 연구인가),
           method(어떻게), finding(무엇을 보였나), limit(한계·주의점), mine, sources(논문 링크 필수)
     try   (0~1개, 금요일은 필수) 30분~1시간에 해볼 것. title, summary, mine(구체적 행동), sources
+    buzz  (2~4개) 커뮤니티·SNS에서 실제로 많이 회자된 것. title, summary(무슨 얘기가 오가는지 1~2문장), signal(화제 근거: 예 "HN 1,500점·댓글 700", "GeekNews 1위", "HF 논문 2.3k"), sources
+          포커스·레이더와 겹치면 buzz 에 다시 넣지 말고 그 항목에 signal 만 붙인다.
     radar (분야마다 최대 1개, 소식 없으면 생략) title, summary(1~2문장), sources
   cat: ax | agent | data | logistics | mfg | model | howto | industry | etc
-  kr: true 면 국내 소식 표시.
+  kr: true 면 국내 소식 표시. signal: 어느 항목이든 화제 근거가 있으면 넣는다(제목 옆에 표시).
 -->
 <script type="application/json" id="data">
 {
@@ -105,13 +109,15 @@ footer{margin-top:40px;font-size:13px;color:var(--sub)}
   "weekday": "수",
   "kind": "daily",
   "focus": "logistics",
-  "read_min": 6,
+  "read_min": 7,
   "headline": "물류센터 자동화의 기준이 '로봇 대수'에서 '흐름 전체의 처리량'으로 옮겨 가고 있다",
   "sample": true,
   "items": [
     {"id":"f1","section":"focus","cat":"logistics","title":"AMR 대수를 늘려도 처리량이 안 오르는 이유, WES가 답이 되는 중","dek":"로봇보다 로봇 사이의 작업 배분이 병목이라는 운영 사례들이 쌓이고 있다","body":["대형 3PL 몇 곳이 AMR 도입 1~2년차 운영 결과를 공개했다. 공통점은 로봇을 늘린 구간보다 피킹·포장·출고 사이의 대기열이 처리량을 결정했다는 것이다.","이 때문에 창고 실행 시스템(WES)이 개별 설비 제어를 넘어 사람·로봇·컨베이어의 작업을 실시간으로 다시 배분하는 쪽으로 진화하고 있다. 최근에는 이 배분 로직에 에이전트를 붙여 예외 상황을 처리하는 시도도 나왔다.","결국 자동화의 단위가 '설비'에서 '흐름'으로 바뀌고 있고, 이 흐름을 보려면 설비별로 흩어진 데이터를 하나의 모델로 묶는 작업이 먼저 필요하다."],"why":"설비 투자 대비 효과를 설명할 때 '흐름 단위 지표'가 새 기준이 될 가능성이 크다.","mine":"AMHS 로드맵의 성과 지표에 설비 가동률 외에 구간 간 대기 시간을 넣을 수 있는지 확인해 보기.","sources":[{"name":"예시 매체 A","url":"https://example.com"}]},
     {"id":"f2","section":"focus","cat":"logistics","kr":true,"title":"국내 항만, 야드 트랙터 자율주행 상용 운영 구간 확대","dek":"시범 구간을 넘어 야간 상시 운영으로","body":["국내 한 컨테이너 터미널이 자율주행 야드 트랙터를 야간 상시 운영 구간으로 넓혔다. 사람 운전 차량과 섞여 다니는 혼재 운영이 핵심 과제였다.","관제 시스템이 차량 배차와 크레인 작업 순서를 함께 짜는 방식으로 혼잡을 줄였다고 밝혔다."],"mine":"혼재 운영의 관제 방식은 공장 내 반송 차량과 사람 동선 문제에 그대로 대응된다.","sources":[{"name":"예시 매체 B","url":"https://example.com"}]},
     {"id":"p1","section":"paper","cat":"logistics","title":"다중 AMR 작업 배정을 강화학습과 대기열 모델로 함께 푸는 방법","by":"예시 대학·물류 기업 공동 연구","venue":"arXiv · 2026년 12월","summary":"수백 대 AMR이 움직이는 창고에서 작업을 누구에게 언제 줄지 정하는 문제를 다룬다.","method":"대기열 이론으로 구간별 혼잡을 예측하고, 그 예측을 강화학습 배정 정책의 입력으로 쓴다.","finding":"시뮬레이션에서 규칙 기반 배정 대비 처리량이 늘고 피크 시간 대기가 줄었다.","limit":"실제 창고가 아닌 시뮬레이션 결과이며, 설비 고장 같은 예외는 다루지 않았다.","mine":"AMHS 반송 배정 로직 검토 때 '혼잡 예측을 배정 입력으로 쓰는' 구조를 비교 기준으로 삼을 만하다.","sources":[{"name":"arXiv 예시","url":"https://example.com"}]},
+    {"id":"b1","section":"buzz","cat":"model","title":"새 경량 오픈 모델 공개 직후 실사용 후기 쏟아져","summary":"속도와 가격 대비 성능을 두고 칭찬과 '벤치마크만 좋다'는 반론이 갈렸다.","signal":"HN 1,500점·댓글 700","sources":[{"name":"Hacker News","url":"https://example.com"}]},
+    {"id":"b2","section":"buzz","cat":"agent","title":"'에이전트 하네스는 전부 플러그인이어야 한다'는 글","summary":"에이전트 도구 구조를 둘러싼 개발자 토론이 이어졌다.","signal":"GeekNews 상위","kr":true,"sources":[{"name":"GeekNews","url":"https://example.com"}]},
     {"id":"r1","section":"radar","cat":"model","title":"주요 모델사, 경량 모델 새 버전 공개","summary":"도구 호출 정확도와 응답 속도를 개선했고 가격은 그대로다.","sources":[{"name":"예시 C","url":"https://example.com"}]},
     {"id":"r2","section":"radar","cat":"howto","title":"모델사 엔지니어, '지시를 길게 쓰기보다 목표와 판단 기준을 주라'","summary":"최신 모델은 세부 절차를 나열하면 오히려 융통성이 떨어진다는 경험담과 예시 프롬프트를 공유했다.","sources":[{"name":"예시 D","url":"https://example.com"}]},
     {"id":"r3","section":"radar","cat":"agent","title":"개인 비서형 에이전트, 메일·캘린더 연결 기본 제공 경쟁","summary":"주요 서비스가 잇달아 개인 계정 연결과 예약 실행을 기본 기능으로 넣었다.","sources":[{"name":"예시 E","url":"https://example.com"}]},
@@ -136,6 +142,7 @@ const ROTA=[['월','ax','AX'],['화','agent','에이전트·데이터'],['수','
 const FOCUS={ax:'AX·일하는 방식',agent:'에이전트·데이터',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스·잘 쓰는 법'};
 const KIND={daily:'데일리',weekly:'위클리 리뷰',deep:'심층 리포트'};
 const lab=c=>`<span class="lab" style="--c:var(--c-${esc(c)})">${esc(CATS[c]||c)}</span>`;
+const sig=x=>x.signal?`<span class="sig">${esc(x.signal)}</span>`:'';
 const srcs=a=>(a||[]).length?`<div class="src">${a.map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}</div>`:'';
 const callouts=x=>(x.why?`<div class="why"><b>왜 중요한가</b>${esc(x.why)}</div>`:'')+(x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:'');
 const [Y,M,DD]=(D.date||'2026-01-01').split('-').map(Number);
@@ -168,7 +175,7 @@ $('title').textContent=D.headline||'AI 데일리';
 const items=D.items||[];
 const S=s=>items.filter(x=>x.section===s);
 $('focus').innerHTML=S('focus').map(x=>`<article class="story" id="${esc(x.id)}">${lab(x.cat)}${x.kr?'<span class="kr">국내</span>':''}
-  <h2>${esc(x.title)}</h2>${x.dek?`<p class="dek">${esc(x.dek)}</p>`:''}
+  <h2>${esc(x.title)}${sig(x)}</h2>${x.dek?`<p class="dek">${esc(x.dek)}</p>`:''}
   ${(Array.isArray(x.body)?x.body:[x.body||x.summary]).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}${callouts(x)}${srcs(x.sources)}</article>`).join('');
 const pp=S('paper');
 $('paper').innerHTML=pp.map(x=>`<article class="paper" id="${esc(x.id)}" style="--c:var(--c-${esc(x.cat)})"><div class="pk">관련 연구·논문</div><h2>${esc(x.title)}</h2>
@@ -179,9 +186,12 @@ if(!pp.length) $('paper-sec').hidden=true;
 const t=S('try');
 $('try').innerHTML=t.map(x=>`<div class="try">${lab(x.cat)}<h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${x.mine?`<div class="mine"><b>이렇게 해보기</b>${esc(x.mine)}</div>`:''}${srcs(x.sources)}</div>`).join('');
 if(!t.length) $('try-sec').hidden=true;
+const bz=S('buzz');
+$('buzz').innerHTML=bz.map(x=>`<li>${lab(x.cat)}<div><b>${esc(x.title)}${x.kr?'<span class="kr">국내</span>':''}${sig(x)}</b><p>${esc(x.summary)}</p>${srcs(x.sources)}</div></li>`).join('');
+if(!bz.length) $('buzz-sec').hidden=true;
 const order=Object.keys(CATS);
 const r=S('radar').sort((a,b)=>order.indexOf(a.cat)-order.indexOf(b.cat));
-$('radar').innerHTML=r.map(x=>`<li>${lab(x.cat)}<div><b>${esc(x.title)}${x.kr?'<span class="kr">국내</span>':''}</b><p>${esc(x.summary)}</p>${srcs(x.sources)}</div></li>`).join('');
+$('radar').innerHTML=r.map(x=>`<li>${lab(x.cat)}<div><b>${esc(x.title)}${x.kr?'<span class="kr">국내</span>':''}${sig(x)}</b><p>${esc(x.summary)}</p>${srcs(x.sources)}</div></li>`).join('');
 if(!r.length) $('radar-sec').hidden=true;
 }
 </script>
