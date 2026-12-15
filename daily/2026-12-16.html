@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 브리핑</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* VOICE 아침에 한 분야를 제대로 읽는 시간. 평일은 포커스 1~2편 + 분야별 한 줄, 주말은 리뷰와 심층.
+   PICTURE 상단 요일 띠: 이번 주 어디쯤인지, 오늘이 어느 분야의 날인지 한눈에.
+   COLOUR 흰 바탕+먹색, 분야 8색(요일 띠·레이더·라벨에서 같은 색). TYPE IBM Plex Sans KR. LAYOUT 한 단 680px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#FFFFFF,#16181C);--ink:light-dark(#191C22,#ECEEF2);--sub:light-dark(#5D636E,#A3A9B4);
+  --line:light-dark(#E6E8EC,#2B2F36);--soft:light-dark(#F5F6F8,#1E2126);--link:light-dark(#1F4FD8,#8FAAFF);--mark:light-dark(#D98E04,#F2B33D);
+  --c-ax:light-dark(#7442C8,#B193EE);--c-agent:light-dark(#2F5BD3,#7E9DF2);--c-data:light-dark(#0F7B63,#4CC3A0);
+  --c-logistics:light-dark(#C2510E,#F2955A);--c-mfg:light-dark(#9A3412,#F07F5C);--c-model:light-dark(#4B5563,#AEB5C0);
+  --c-howto:light-dark(#B3306B,#F07BB0);--c-industry:light-dark(#7A6A2A,#C9B66A);--c-etc:light-dark(#8A8F98,#7C828C)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.72 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:20px 18px 96px}
+.daynav{display:grid;grid-template-columns:1fr auto 1fr;font-size:13px;min-height:20px}
+#next{text-align:right;grid-column:3}#prev{grid-column:1}.daynav a[href$='index.html']{grid-column:2}
+.daynav a{color:var(--sub);text-decoration:none}.daynav a:hover{color:var(--ink)}
+/* 요일 띠 */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:16px 0 22px;font-size:11.5px;line-height:1.3}
+.week a,.week span{display:block;padding:7px 4px 6px;border-top:3px solid var(--c);color:var(--sub);text-decoration:none;text-align:left}
+.week b{display:block;font-size:12.5px;color:var(--ink);font-weight:600}
+.week .on{background:var(--soft);color:var(--ink)}
+.week .on b{color:var(--c)}
+.week .past{opacity:.55}
+@media (max-width:420px){.week{font-size:10.5px}.week a,.week span{padding:6px 2px}}
+.head .kick{font-size:14px;font-weight:600;color:var(--c,var(--sub))}
+.head h1{font-size:27px;line-height:1.3;margin:4px 0 0;letter-spacing:-.02em}
+.head .meta{color:var(--sub);font-size:13.5px;margin-top:8px}
+h2.sec{font-size:13.5px;font-weight:600;color:var(--sub);margin:40px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.lab{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--c)}
+.lab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.why,.mine{margin:12px 0;padding:10px 14px;border-radius:4px;background:var(--soft);font-size:15.5px}
+.why b,.mine b{display:block;font-size:13px;margin-bottom:2px}
+.mine{box-shadow:inset 3px 0 0 var(--mark)}
+.src{font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+.memo ul{list-style:none;margin:0;padding:0}
+.memo li{display:grid;grid-template-columns:76px minmax(0,1fr);padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.memo b{font-weight:600;white-space:nowrap}
+footer{margin-top:40px;font-size:13px;color:var(--sub)}
+.sig{display:inline-block;font-size:12px;font-weight:600;color:var(--mark);border:1px solid currentColor;border-radius:10px;padding:0 8px;line-height:1.6;margin-left:8px;vertical-align:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.story{margin-top:30px}
+.story+.story{padding-top:28px;border-top:1px solid var(--line)}
+.story h2{font-size:21px;line-height:1.42;margin:6px 0 4px;letter-spacing:-.01em}
+.story .dek{color:var(--sub);font-size:15.5px;margin:0 0 14px}
+.story p{margin:0 0 12px}
+.paper{margin-top:30px;padding:16px 18px;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:4px}
+.paper .pk{font-size:13px;font-weight:600;color:var(--sub)}
+.paper h2{font-size:19px;line-height:1.45;margin:6px 0 2px}
+.paper .by{font-size:13.5px;color:var(--sub);margin:0 0 12px}
+.paper p{margin:0 0 10px;font-size:16px}
+.paper dl{margin:0 0 10px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 10px;font-size:15.5px;line-height:1.65}
+.paper dt{font-weight:600;color:var(--sub);font-size:13.5px;padding-top:2px}
+.paper dd{margin:0}
+.kr{font-size:12px;font-weight:600;color:var(--sub);margin-left:8px}
+.try{border:1.5px solid var(--ink);border-radius:6px;padding:14px 16px}
+.try h3{font-size:17px;margin:4px 0 6px;line-height:1.45}
+.try p{margin:0 0 8px;font-size:15.5px}
+.radar{list-style:none;margin:0;padding:0}
+.radar li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.radar .lab{align-self:start;padding-top:2px;font-size:12.5px}
+.radar b{display:block;font-weight:600;line-height:1.5}
+.radar p{margin:2px 0 0;color:var(--sub);font-size:15px;line-height:1.6}
+.radar .src{margin-top:4px}
+@media (max-width:420px){.radar li{grid-template-columns:1fr;gap:2px}}
+</style>
+<nav class="daynav" aria-label="다른 날"><a id="prev" hidden></a><a href="../index.html">전체 목록</a><a id="next" hidden></a></nav>
+<nav class="week" id="week" aria-label="이번 주"></nav>
+<header class="head"><div class="kick" id="kick"></div><h1 id="title"></h1><div class="meta" id="meta"></div></header>
+<main id="focus"></main>
+<section id="paper-sec"><div id="paper"></div></section>
+<section id="try-sec"><h2 class="sec">오늘 해볼 것</h2><div id="try"></div></section>
+<section id="buzz-sec"><h2 class="sec">요즘 많이 회자되는 것</h2><ul class="radar buzz" id="buzz"></ul></section>
+<section id="radar-sec"><h2 class="sec">분야별 한 줄</h2><ul class="radar" id="radar"></ul></section>
+<section class="memo" id="memo-sec"><h2 class="sec">이어서 볼 것</h2><ul id="memo"></ul></section>
+<footer id="foot"></footer>
+</div>
+
+<!--
+  ===== 예약 작업은 아래 JSON만 채운다. 위의 HTML/CSS와 아래 스크립트는 절대 수정하지 않는다. =====
+  [데일리 · 월~금]
+  focus: 오늘의 포커스 분야. 월 ax | 화 agent | 수 logistics | 목 mfg | 금 model
+  items[].section:
+    focus (1~2개) 오늘 분야를 깊게. title, dek(한 줄 요지), body(문단 배열 3~5개: 무슨 일 → 배경·맥락 → 의미), why, mine, sources
+    paper (정확히 1개) 포커스 분야의 연구·논문. title, by(저자·소속), venue(학회·arXiv·기업 연구소 등과 날짜), summary(무엇을 풀려는 연구인가),
+          method(어떻게), finding(무엇을 보였나), limit(한계·주의점), mine, sources(논문 링크 필수)
+    try   (0~1개, 금요일은 필수) 30분~1시간에 해볼 것. title, summary, mine(구체적 행동), sources
+    buzz  (2~4개) 커뮤니티·SNS에서 실제로 많이 회자된 것. title, summary(무슨 얘기가 오가는지 1~2문장), signal(화제 근거: 예 "HN 1,500점·댓글 700", "GeekNews 1위", "HF 논문 2.3k"), sources
+          포커스·레이더와 겹치면 buzz 에 다시 넣지 말고 그 항목에 signal 만 붙인다.
+    radar (분야마다 최대 1개, 소식 없으면 생략) title, summary(1~2문장), sources
+  cat: ax | agent | data | logistics | mfg | model | howto | industry | etc
+  kr: true 면 국내 소식 표시. signal: 어느 항목이든 화제 근거가 있으면 넣는다(제목 옆에 표시).
+-->
+<script type="application/json" id="data">
+{
+  "date": "2026-12-16",
+  "weekday": "수",
+  "kind": "daily",
+  "focus": "logistics",
+  "read_min": 7,
+  "headline": "물류 자동화의 관문이 '시연'에서 '검증된 일상 운영'으로 옮겨 가고 있다: 매일 다니는 무인 트럭, 짓기 전에 가상으로 돌려 보는 물류센터",
+  "items": [
+    {"id":"f1","section":"focus","cat":"logistics","title":"Kodiak, 댈러스-휴스턴 I-45에서 IKEA 화물 '매일' 무인 운행 시작…단 트럭은 아직 1대","dek":"무인 트럭의 기준선이 '한 번 성공한 무인 주행'에서 '정해진 노선을 매일 도는 서비스'로 올라갔다","body":["자율주행 트럭 회사 Kodiak AI가 12월 14일, 텍사스 I-45 고속도로의 댈러스-휴스턴 구간(약 219마일)에서 운전석에 아무도 없는 트럭으로 IKEA 화물을 매일 실어 나르는 상업 서비스를 시작했다고 발표했다. 첫 무인 운행은 12월 5일(토)이었고, 트럭은 Kodiak 소유로 IKEA 화물을 주로 야간에 나른다. 지금 투입된 무인 트럭은 1대이며, 회사는 연말까지 고속도로 무인 트럭을 5대로 늘리고 일부는 다른 고객 화물에 쓸 계획이라고 밝혔다.","배경을 짧게 보면, IKEA와 Kodiak의 협력은 2022년에 3개월짜리 시험으로 시작해 4년간 이어졌다. 그동안 안전요원이 탄 상태로 1,400건 안팎의 화물, 80만 마일가량을 달렸다. Kodiak은 무인 전환 전에 고속도로 안전 논증(safety case)을 마쳤고, 12월 1일에는 2020년 이후 처음으로 자발적 안전 자체평가 보고서를 새로 냈다. 지금까지 Kodiak의 무인 운행은 텍사스 퍼미안 분지의 사설 유전 도로에서 모래를 나르는 일이 중심이었기 때문에, 일반 고속도로 상업 노선은 성격이 다른 진전이다. 같은 구간에서는 경쟁사 Aurora가 2025년부터 무인 정기 운행을 해 왔고, 올해 말 무인 트럭 200대 이상을 목표로 걸었다.","보도의 온도 차도 눈여겨볼 만하다. 일부 매체는 '첫 상업용 무인 고속도로 서비스'로 크게 다뤘지만, TechCrunch 등은 트럭이 1대뿐이라는 점을 앞세웠다. 지난주 소개한 The Road to Autonomy의 '운전석이 빈 운행 비율을 공개하라'는 요구와 같은 맥락으로, 이제 시장은 '무인으로 달렸다'보다 '몇 대가, 얼마나 자주, 어떤 조건에서 사람 없이 도는가'를 묻고 있다.","의미는 운영 단위의 변화다. 무인 트럭은 기술 실증 단계에서 '노선 하나를 매일 반복해 운영하는' 서비스 단계로 들어섰고, 확장은 기술보다 노선별 안전 논증, 야간 운행 같은 운영 조건, 그리고 고객 화물 흐름과의 연결로 결정된다. 대수가 적은 지금은 숫자보다 '매일 반복'이라는 운영 증거를 쌓는 단계로 보는 것이 정확하다."],"why":"자율 운송이 '시연'에서 '일상 노선 운영'으로 넘어가는 기준선이 생겼다. 앞으로 비교 지표는 무인 대수·무인 운행 비율·노선 수가 된다.","mine":"사내 AMHS·반송 차량의 무인화 단계를 설명할 때도 '구간별 안전 논증 → 한 구간 매일 반복 운영 → 대수 확대' 순서로 단계를 쪼개고, 각 단계의 증거(운행 횟수, 개입 건수)를 미리 정해 두면 경영진 보고가 쉬워진다.","sources":[{"name":"TechCrunch","url":"https://techcrunch.com/2026/12/14/kodiak-ai-makes-the-leap-to-commercial-driverless-trucking-on-public-highways/"},{"name":"FreightWaves","url":"https://www.freightwaves.com/news/kodiak-ikea-driverless-highway-launch"},{"name":"Kodiak 보도자료(GlobeNewswire)","url":"https://globenewswire.com/news-release/2026/12/14/3421216/0/en/kodiak-ai-launches-daily-commercial-driverless-highway-service.html"},{"name":"Robotics & Automation News","url":"https://roboticsandautomationnews.com/2026/12/15/kodiak-begins-daily-driverless-trucking-service-for-ikea-in-texas/108697/"}]},
+    {"id":"f2","section":"focus","cat":"logistics","kr":true,"title":"국내 물류 업계의 질문이 'AI 도입'에서 '짓기 전에 검증하고, 결정권을 바꾸는 것'으로","dek":"물류신문 포럼·기획: AI 엔지니어가 레이아웃을 뽑고 디지털 트윈으로 먼저 돌려 본 뒤 현실로 옮기는 구축 방식, 그리고 '도입만으론 돈을 못 번다'는 진단","body":["12월 중순 물류신문이 연 포럼과 기획 기사들이 같은 방향을 가리켰다. POLLUX 오창흔 대표는 물류 자동화 투자가 실패하는 전형적 이유로 실제 운영 환경을 반영하지 않은 설계, 설비 성능 부족, 기존 시스템과 신기술 사이의 소프트웨어 통합 차질을 꼽고, 해법으로 '물류 특화 AI 엔지니어'와 디지털 트윈 사전 검증을 제시했다. 센터 면적·물동량·설비 조건을 넣으면 레이아웃 후보를 자동으로 만들고, 3D 스캔한 공간에 AGV·컨베이어·WES/WCS 로직을 얹어 가상으로 먼저 돌려 본 뒤 현실로 옮긴다는 것이다.","같은 행사에서 LG CNS 손명운 팀장은 에이전틱 AI·디지털 트윈·피지컬 AI를 하나로 묶고, 실행 결과 데이터가 다시 학습에 반영되는 '폐루프' 체계를 강조했다. 한편 송상화 인천대 동북아물류대학원장은 기조연설에서 NBER의 7개국 경영진 약 9,000명 조사를 인용해, 기업 78%가 AI를 쓰지만 83%는 생산성 변화가 없다고 답했다고 전했다. 전기모터를 들여놓고도 공장 배치를 바꾸지 않아 생산성 혁신이 늦어졌던 역사처럼, 기존 업무 방식에 AI만 얹으면 성과가 안 난다는 진단이다. 처방은 현장으로 승인 권한을 넘기는 등 의사결정 구조를 함께 바꾸고, 성과를 실제 재무 이익으로 검증하라는 것이었다.","현장 움직임도 같은 결이다. 해운·물류 기업 팬스타엔터프라이즈는 자사 현장에서 다듬은 AI 에이전트를 외부 기업에 판매하는 산업통상부 과제를 진행 중이고, 국제물류 AI 스타트업 올리브랩스는 카카오벤처스·베이스벤처스에서 시드 투자를 받았다. 물류 현장의 데이터와 업무 지식을 에이전트 형태로 묶어 파는 시도가 국내에서도 시작된 셈이다.","정리하면, 국내 물류 AI의 쟁점은 '무엇을 들여놓을까'에서 '짓기 전에 어떻게 검증하고, 들여놓은 뒤 누가 무엇을 결정하게 바꿀까'로 옮겨 가고 있다. 이는 미국 무인 트럭이 '운영 증거'를 묻는 흐름과 같은 질문이다."],"why":"자동화 투자의 리스크를 줄이는 수단으로 디지털 트윈 사전 검증과 의사결정 구조 재설계가 국내에서도 표준 논리로 자리 잡고 있다.","mine":"AMHS 증설·변경 계획에 '가상 시운전(디지털 트윈) 통과'를 착공 전 관문으로 넣고, 에이전트 도입 과제마다 '어떤 결정을 누구에게서 누구에게로 넘기는가'를 한 줄로 적게 하면 '도입했지만 성과 없음' 83%에 들어가지 않을 수 있다.","sources":[{"name":"물류신문 · AI 엔지니어와 디지털 트윈","url":"https://www.klnews.co.kr/news/articleView.html?idxno=324024"},{"name":"물류신문 · AI 도입만으론 돈 못 번다","url":"https://www.klnews.co.kr/news/articleView.html?idxno=324015"},{"name":"물류신문 · 도입보다 수익화","url":"https://www.klnews.co.kr/news/articleView.html?idxno=324027"},{"name":"아시아경제 · 팬스타엔터프라이즈","url":"https://view.asiae.co.kr/article/2026121515354142623"},{"name":"아시아경제 · 올리브랩스 시드 투자","url":"https://view.asiae.co.kr/article/2026121508172120317"}]},
+    {"id":"p1","section":"paper","cat":"logistics","title":"반도체 팹 OHT 경로를 '공유 신경망 Q-라우팅'으로 실시간 조정하기","by":"Cheng Gu, Qiusheng Zhao, Anbang Liu, Shaochong Lin, Max Z. J. Shen","venue":"arXiv (cs.LG·cs.AI·math.OC) · 2026년 8월 31일","summary":"반도체 팹 천장을 달리는 OHT(천장 반송 차량)가 수백 대로 늘면 특정 구간이 막히고, 최단 거리 경로(다익스트라)는 시시각각 변하는 혼잡을 반영하지 못한다. 기존 대안인 표 형태의 Q-라우팅은 혼잡에 따라 배우긴 하지만 '목적지×노드×다음 이동' 조합마다 값을 따로 학습해 대형 팹에서는 학습이 느리다. 이 연구는 대형 팹 규모에서 다음 이동 경로를 빠르게, 적응적으로 고르는 방법을 다룬다.","method":"목적지별로 따로 쌓던 표를 하나의 공유 신경망으로 바꿔, 각 후보 다음 구간의 '앞으로 걸릴 시간'을 점수로 매긴다. 한 번의 학습이 지도 전체에 쓰이는 하나의 점수 함수를 고치기 때문에 경험이 서로 다른 목적지 사이에 공유된다. 과대평가를 줄이는 Double Q 방식을 쓰고, 제목처럼 운행 궤적으로 초기값을 잡아 출발한다.","finding":"OHT 대수와 작업 도착률을 바꾼 9개 설정에서 표 기반 Double Q-라우팅보다 평균 작업 완료 시간이 0.8~8.8% 짧았다. 150대·200대 설정 6개에서는 비교한 모든 방법 중 가장 좋았지만, 100대 설정 3개에서는 단순 최단 경로(다익스트라)가 여전히 가장 좋았다. 즉 차량이 많아 혼잡이 생길수록 학습형 라우팅의 이점이 커진다.","limit":"한 가지 팹 레이아웃·한 시뮬레이터에서만 평가했고 실제 OHT 시스템 검증은 없다. 작업 배차(어느 차량에 줄지) 규칙은 고정하고 경로만 따로 봤는데, 실제로는 배차와 경로가 서로 영향을 준다. 원문 PDF 전체는 열지 못해 초록·요약 페이지 기준으로 정리했다.","mine":"AMHS 반송 로직 개선을 검토할 때 '혼잡이 생기는 대수부터 학습형 경로가 의미 있고, 그 아래에선 최단 경로가 낫다'는 결과를 기준선으로 쓸 수 있다. 현 라인의 OHT 대수·피크 도착률이 어느 구간인지 먼저 확인해 볼 만하다.","sources":[{"name":"arXiv 2608.30512","url":"https://arxiv.org/abs/2608.30512v1"},{"name":"arXiv HTML 본문","url":"https://arxiv.org/html/2608.30512v1"}]},
+    {"id":"r1","section":"radar","cat":"ax","title":"Anthropic 경제 지수 12월 보고서 'Undercurrents': 생산성은 오르는데 일자리·임금은 아직 그대로","summary":"AI 노출 산업의 노동생산성이 2022년 말 이후 20% 넘게 오른 반면 덜 노출된 산업은 3%였고, AI 기여는 연 0.3~1%p로 추정했다. 실업·임금에는 아직 뚜렷한 영향이 없지만, AI가 혼자 할 수 있다고 본 업무 비중은 4월 36%에서 44%로 올랐다.","sources":[{"name":"Anthropic","url":"https://www.anthropic.com/research/economic-index-december-2026-report"}]},
+    {"id":"r2","section":"radar","cat":"agent","kr":true,"title":"Google, Gemini 앱에 먼저 말을 거는 'Gemini 에이전트' 무료 출시…한국 포함 4개국","summary":"새 'Agent' 탭에서 Gmail·캘린더·드라이브·포토 등을 연결해 이어지는 대화로 일을 맡기고, 결제·메시지 발송 같은 민감한 동작은 확인을 받는다. 미국·캐나다·호주·한국에서 12월 14일부터 순차 제공되며, 지난주 정식 출시된 Claude Duet과 정면 경쟁 구도다.","sources":[{"name":"Google 블로그","url":"https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/"},{"name":"9to5Google","url":"https://9to5google.com/2026/12/14/gemini-app-agent/"}]},
+    {"id":"r3","section":"radar","cat":"mfg","kr":true,"title":"창원 '피지컬 AI 제조 혁신 허브' 르포: 동작을 보여 주면 다음 날 로봇이 따라 한다","summary":"협동로봇 스테이션 10여 대에서 제조기업이 자기 작업 데이터를 모으고 공정 적용 가능성을 검증한다. 업체는 자체 산업용 로봇 파운데이션 모델에 AI 에이전트를 붙여 검증 기간을 2주로 줄였다고 밝혔다(업체 주장).","sources":[{"name":"디지털데일리","url":"https://www.ddaily.co.kr/page/view/2026121515201139599"}]},
+    {"id":"t1","section":"try","cat":"logistics","title":"우리 반송 라인의 '무인화 단계표' 한 장 만들기","summary":"Kodiak이 고속도로 무인 운행 전에 노선별 안전 논증을 먼저 마친 방식을 본떠, 사내 자동 반송 구간을 단계별로 나눠 보는 30분 연습.","mine":"AMHS·AGV 구간 3~5개를 골라 표로 적는다: 구간명 / 현재 사람 개입 빈도(주당 건수) / 무인 전환을 막는 조건(혼재 동선, 예외 처리) / 그 조건이 풀렸다는 증거로 무엇을 볼지. 개입 빈도 데이터가 없는 구간이 보이면 그게 다음 분기 데이터 수집 과제다.","sources":[{"name":"TechCrunch","url":"https://techcrunch.com/2026/12/14/kodiak-ai-makes-the-leap-to-commercial-driverless-trucking-on-public-highways/"}]}
+  ],
+  "memo": [
+    {"when":"목","text":"제조·Physical AI 포커스: 공장 휴머노이드의 '훈련 → 파일럿 → 생산 투입' 단계 비교"},
+    {"when":"연말","text":"Aurora 무인 트럭 200대 목표, Kodiak 고속도로 무인 트럭 5대 계획의 실제 달성 여부"},
+    {"when":"12/17","text":"Claude Duet, Team 플랜 기본 활성화 시작(관리자가 끄지 않으면 켜짐)"}
+  ]
+}
+</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
+const $=id=>document.getElementById(id);
+const CATS={ax:'AX·일하는 방식',agent:'에이전트',data:'데이터×에이전트',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스',howto:'잘 쓰는 법',industry:'AI 업계',etc:'기타'};
+const ROTA=[['월','ax','AX'],['화','agent','에이전트·데이터'],['수','logistics','물류·교통'],['목','mfg','제조'],['금','model','모델·활용'],['토','etc','리뷰'],['일','etc','심층']];
+const FOCUS={ax:'AX·일하는 방식',agent:'에이전트·데이터',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스·잘 쓰는 법'};
+const KIND={daily:'데일리',weekly:'위클리 리뷰',deep:'심층 리포트'};
+const lab=c=>`<span class="lab" style="--c:var(--c-${esc(c)})">${esc(CATS[c]||c)}</span>`;
+const sig=x=>x.signal?`<span class="sig">${esc(x.signal)}</span>`:'';
+const srcs=a=>(a||[]).length?`<div class="src">${a.map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}</div>`:'';
+const callouts=x=>(x.why?`<div class="why"><b>왜 중요한가</b>${esc(x.why)}</div>`:'')+(x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:'');
+const [Y,M,DD]=(D.date||'2026-01-01').split('-').map(Number);
+const dt=new Date(Date.UTC(Y,M-1,DD)); const dow=(dt.getUTCDay()+6)%7; // 월=0
+const weekDates=ROTA.map((_,i)=>{const t=new Date(dt);t.setUTCDate(DD-dow+i);return t.toISOString().slice(0,10)});
+function drawWeek(list){
+  const have=Object.fromEntries((list||[]).map(x=>[x.date,x]));
+  $('week').innerHTML=ROTA.map(([w,c,l],i)=>{
+    const d=weekDates[i],x=have[d],on=i===dow,col=c==='etc'?'var(--ink)':`var(--c-${c})`;
+    const inner=`${w} ${+d.slice(8)}<b>${l}</b>`;
+    const cls=on?'on':'';
+    return x&&!on?`<a class="${cls}" style="--c:${col}" href="../${x.kind}/${x.date}.html">${inner}</a>`:`<span class="${cls}" style="--c:${col}"${on?' aria-current="page"':''}>${inner}</span>`}).join('');
+}
+drawWeek([]);
+document.title=`AI ${KIND[D.kind]||''} · ${D.date}`;
+$('meta').textContent=`${M}월 ${DD}일 ${D.weekday||ROTA[dow][0]}요일 · 약 ${D.read_min||5}분 읽기`+(D.sample?' · 예시 데이터':'');
+const memo=D.memo||[];
+if($('memo')){$('memo').innerHTML=memo.map(x=>`<li><b>${esc(x.when)}</b><span>${esc(x.text)}</span></li>`).join('');if(!memo.length)$('memo-sec').hidden=true}
+$('foot').textContent='매일 새벽 Claude가 정리합니다. 평일은 요일마다 한 분야를 깊게, 토요일은 한 주 리뷰, 일요일은 심층 리포트입니다. 수치는 원문 링크에서 확인하세요.';
+fetch('../briefings.json').then(r=>r.ok?r.json():[]).then(list=>{
+  drawWeek(list);
+  const i=list.findIndex(x=>x.date===D.date&&x.kind===D.kind); if(i<0) return;
+  const link=(el,x,label)=>{if(!x)return;el.href=`../${x.kind}/${x.date}.html`;el.textContent=label;el.hidden=false};
+  link($('prev'),list[i+1],'← 이전');link($('next'),list[i-1],'다음 →');
+}).catch(()=>{});
+
+$('kick').textContent=`${ROTA[dow][0]}요일 포커스 · ${FOCUS[D.focus]||CATS[D.focus]||''}`;
+$('kick').style.setProperty('--c',`var(--c-${D.focus})`);
+$('title').textContent=D.headline||'AI 데일리';
+const items=D.items||[];
+const S=s=>items.filter(x=>x.section===s);
+$('focus').innerHTML=S('focus').map(x=>`<article class="story" id="${esc(x.id)}">${lab(x.cat)}${x.kr?'<span class="kr">국내</span>':''}
+  <h2>${esc(x.title)}${sig(x)}</h2>${x.dek?`<p class="dek">${esc(x.dek)}</p>`:''}
+  ${(Array.isArray(x.body)?x.body:[x.body||x.summary]).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}${callouts(x)}${srcs(x.sources)}</article>`).join('');
+const pp=S('paper');
+$('paper').innerHTML=pp.map(x=>`<article class="paper" id="${esc(x.id)}" style="--c:var(--c-${esc(x.cat)})"><div class="pk">관련 연구·논문</div><h2>${esc(x.title)}</h2>
+  ${(x.by||x.venue)?`<p class="by">${esc([x.by,x.venue].filter(Boolean).join(' · '))}</p>`:''}${x.summary?`<p>${esc(x.summary)}</p>`:''}
+  <dl>${[['방법',x.method],['결과',x.finding],['한계',x.limit]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+  ${x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:''}${srcs(x.sources)}</article>`).join('');
+if(!pp.length) $('paper-sec').hidden=true;
+const t=S('try');
+$('try').innerHTML=t.map(x=>`<div class="try">${lab(x.cat)}<h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${x.mine?`<div class="mine"><b>이렇게 해보기</b>${esc(x.mine)}</div>`:''}${srcs(x.sources)}</div>`).join('');
+if(!t.length) $('try-sec').hidden=true;
+const bz=S('buzz');
+$('buzz').innerHTML=bz.map(x=>`<li>${lab(x.cat)}<div><b>${esc(x.title)}${x.kr?'<span class="kr">국내</span>':''}${sig(x)}</b><p>${esc(x.summary)}</p>${srcs(x.sources)}</div></li>`).join('');
+if(!bz.length) $('buzz-sec').hidden=true;
+const order=Object.keys(CATS);
+const r=S('radar').sort((a,b)=>order.indexOf(a.cat)-order.indexOf(b.cat));
+$('radar').innerHTML=r.map(x=>`<li>${lab(x.cat)}<div><b>${esc(x.title)}${x.kr?'<span class="kr">국내</span>':''}${sig(x)}</b><p>${esc(x.summary)}</p>${srcs(x.sources)}</div></li>`).join('');
+if(!r.length) $('radar-sec').hidden=true;
+}
+</script>
+</body>
+</html>
