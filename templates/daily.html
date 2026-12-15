@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 브리핑</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* VOICE 아침에 한 분야를 제대로 읽는 시간. 평일은 포커스 1~2편 + 분야별 한 줄, 주말은 리뷰와 심층.
+   PICTURE 상단 요일 띠: 이번 주 어디쯤인지, 오늘이 어느 분야의 날인지 한눈에.
+   COLOUR 흰 바탕+먹색, 분야 8색(요일 띠·레이더·라벨에서 같은 색). TYPE IBM Plex Sans KR. LAYOUT 한 단 680px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#FFFFFF,#16181C);--ink:light-dark(#191C22,#ECEEF2);--sub:light-dark(#5D636E,#A3A9B4);
+  --line:light-dark(#E6E8EC,#2B2F36);--soft:light-dark(#F5F6F8,#1E2126);--link:light-dark(#1F4FD8,#8FAAFF);--mark:light-dark(#D98E04,#F2B33D);
+  --c-ax:light-dark(#7442C8,#B193EE);--c-agent:light-dark(#2F5BD3,#7E9DF2);--c-data:light-dark(#0F7B63,#4CC3A0);
+  --c-logistics:light-dark(#C2510E,#F2955A);--c-mfg:light-dark(#9A3412,#F07F5C);--c-model:light-dark(#4B5563,#AEB5C0);
+  --c-howto:light-dark(#B3306B,#F07BB0);--c-industry:light-dark(#7A6A2A,#C9B66A);--c-etc:light-dark(#8A8F98,#7C828C)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.72 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:20px 18px 96px}
+.daynav{display:grid;grid-template-columns:1fr auto 1fr;font-size:13px;min-height:20px}
+#next{text-align:right;grid-column:3}#prev{grid-column:1}.daynav a[href$='index.html']{grid-column:2}
+.daynav a{color:var(--sub);text-decoration:none}.daynav a:hover{color:var(--ink)}
+/* 요일 띠 */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:16px 0 22px;font-size:11.5px;line-height:1.3}
+.week a,.week span{display:block;padding:7px 4px 6px;border-top:3px solid var(--c);color:var(--sub);text-decoration:none;text-align:left}
+.week b{display:block;font-size:12.5px;color:var(--ink);font-weight:600}
+.week .on{background:var(--soft);color:var(--ink)}
+.week .on b{color:var(--c)}
+.week .past{opacity:.55}
+@media (max-width:420px){.week{font-size:10.5px}.week a,.week span{padding:6px 2px}}
+.head .kick{font-size:14px;font-weight:600;color:var(--c,var(--sub))}
+.head h1{font-size:27px;line-height:1.3;margin:4px 0 0;letter-spacing:-.02em}
+.head .meta{color:var(--sub);font-size:13.5px;margin-top:8px}
+h2.sec{font-size:13.5px;font-weight:600;color:var(--sub);margin:40px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.lab{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--c)}
+.lab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.why,.mine{margin:12px 0;padding:10px 14px;border-radius:4px;background:var(--soft);font-size:15.5px}
+.why b,.mine b{display:block;font-size:13px;margin-bottom:2px}
+.mine{box-shadow:inset 3px 0 0 var(--mark)}
+.src{font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+.memo ul{list-style:none;margin:0;padding:0}
+.memo li{display:grid;grid-template-columns:76px minmax(0,1fr);padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.memo b{font-weight:600;white-space:nowrap}
+footer{margin-top:40px;font-size:13px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.story{margin-top:30px}
+.story+.story{padding-top:28px;border-top:1px solid var(--line)}
+.story h2{font-size:21px;line-height:1.42;margin:6px 0 4px;letter-spacing:-.01em}
+.story .dek{color:var(--sub);font-size:15.5px;margin:0 0 14px}
+.story p{margin:0 0 12px}
+.kr{font-size:12px;font-weight:600;color:var(--sub);margin-left:8px}
+.try{border:1.5px solid var(--ink);border-radius:6px;padding:14px 16px}
+.try h3{font-size:17px;margin:4px 0 6px;line-height:1.45}
+.try p{margin:0 0 8px;font-size:15.5px}
+.radar{list-style:none;margin:0;padding:0}
+.radar li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.radar .lab{align-self:start;padding-top:2px;font-size:12.5px}
+.radar b{display:block;font-weight:600;line-height:1.5}
+.radar p{margin:2px 0 0;color:var(--sub);font-size:15px;line-height:1.6}
+.radar .src{margin-top:4px}
+@media (max-width:420px){.radar li{grid-template-columns:1fr;gap:2px}}
+</style>
+<nav class="daynav" aria-label="다른 날"><a id="prev" hidden></a><a href="../index.html">전체 목록</a><a id="next" hidden></a></nav>
+<nav class="week" id="week" aria-label="이번 주"></nav>
+<header class="head"><div class="kick" id="kick"></div><h1 id="title"></h1><div class="meta" id="meta"></div></header>
+<main id="focus"></main>
+<section id="try-sec"><h2 class="sec">오늘 해볼 것</h2><div id="try"></div></section>
+<section id="radar-sec"><h2 class="sec">분야별 한 줄</h2><ul class="radar" id="radar"></ul></section>
+<section class="memo" id="memo-sec"><h2 class="sec">이어서 볼 것</h2><ul id="memo"></ul></section>
+<footer id="foot"></footer>
+</div>
+
+<!--
+  ===== 예약 작업은 아래 JSON만 채운다. 위의 HTML/CSS와 아래 스크립트는 절대 수정하지 않는다. =====
+  [데일리 · 월~금]
+  focus: 오늘의 포커스 분야. 월 ax | 화 agent | 수 logistics | 목 mfg | 금 model
+  items[].section:
+    focus (1~2개) 오늘 분야를 깊게. title, dek(한 줄 요지), body(문단 배열 3~5개: 무슨 일 → 배경·맥락 → 의미), why, mine, sources
+    try   (0~1개, 금요일은 필수) 30분~1시간에 해볼 것. title, summary, mine(구체적 행동), sources
+    radar (분야마다 최대 1개, 소식 없으면 생략) title, summary(1~2문장), sources
+  cat: ax | agent | data | logistics | mfg | model | howto | industry | etc
+  kr: true 면 국내 소식 표시.
+-->
+<script type="application/json" id="data">
+{
+  "date": "2026-12-16",
+  "weekday": "수",
+  "kind": "daily",
+  "focus": "logistics",
+  "read_min": 5,
+  "headline": "물류센터 자동화의 기준이 '로봇 대수'에서 '흐름 전체의 처리량'으로 옮겨 가고 있다",
+  "sample": true,
+  "items": [
+    {"id":"f1","section":"focus","cat":"logistics","title":"AMR 대수를 늘려도 처리량이 안 오르는 이유, WES가 답이 되는 중","dek":"로봇보다 로봇 사이의 작업 배분이 병목이라는 운영 사례들이 쌓이고 있다","body":["대형 3PL 몇 곳이 AMR 도입 1~2년차 운영 결과를 공개했다. 공통점은 로봇을 늘린 구간보다 피킹·포장·출고 사이의 대기열이 처리량을 결정했다는 것이다.","이 때문에 창고 실행 시스템(WES)이 개별 설비 제어를 넘어 사람·로봇·컨베이어의 작업을 실시간으로 다시 배분하는 쪽으로 진화하고 있다. 최근에는 이 배분 로직에 에이전트를 붙여 예외 상황을 처리하는 시도도 나왔다.","결국 자동화의 단위가 '설비'에서 '흐름'으로 바뀌고 있고, 이 흐름을 보려면 설비별로 흩어진 데이터를 하나의 모델로 묶는 작업이 먼저 필요하다."],"why":"설비 투자 대비 효과를 설명할 때 '흐름 단위 지표'가 새 기준이 될 가능성이 크다.","mine":"AMHS 로드맵의 성과 지표에 설비 가동률 외에 구간 간 대기 시간을 넣을 수 있는지 확인해 보기.","sources":[{"name":"예시 매체 A","url":"https://example.com"}]},
+    {"id":"f2","section":"focus","cat":"logistics","kr":true,"title":"국내 항만, 야드 트랙터 자율주행 상용 운영 구간 확대","dek":"시범 구간을 넘어 야간 상시 운영으로","body":["국내 한 컨테이너 터미널이 자율주행 야드 트랙터를 야간 상시 운영 구간으로 넓혔다. 사람 운전 차량과 섞여 다니는 혼재 운영이 핵심 과제였다.","관제 시스템이 차량 배차와 크레인 작업 순서를 함께 짜는 방식으로 혼잡을 줄였다고 밝혔다."],"mine":"혼재 운영의 관제 방식은 공장 내 반송 차량과 사람 동선 문제에 그대로 대응된다.","sources":[{"name":"예시 매체 B","url":"https://example.com"}]},
+    {"id":"r1","section":"radar","cat":"model","title":"주요 모델사, 경량 모델 새 버전 공개","summary":"도구 호출 정확도와 응답 속도를 개선했고 가격은 그대로다.","sources":[{"name":"예시 C","url":"https://example.com"}]},
+    {"id":"r2","section":"radar","cat":"howto","title":"모델사 엔지니어, '지시를 길게 쓰기보다 목표와 판단 기준을 주라'","summary":"최신 모델은 세부 절차를 나열하면 오히려 융통성이 떨어진다는 경험담과 예시 프롬프트를 공유했다.","sources":[{"name":"예시 D","url":"https://example.com"}]},
+    {"id":"r3","section":"radar","cat":"agent","title":"개인 비서형 에이전트, 메일·캘린더 연결 기본 제공 경쟁","summary":"주요 서비스가 잇달아 개인 계정 연결과 예약 실행을 기본 기능으로 넣었다.","sources":[{"name":"예시 E","url":"https://example.com"}]},
+    {"id":"r4","section":"radar","cat":"ax","kr":true,"title":"국내 제조사, 부서별 '에이전트 업무 목록' 작성 착수","summary":"도구 도입보다 업무 단위 정의를 먼저 하는 방식이다.","sources":[{"name":"예시 F","url":"https://example.com"}]},
+    {"id":"r5","section":"radar","cat":"mfg","title":"설비 예지보전에 생성형 모델로 정비 이력 요약 붙인 사례","summary":"정비 기록 검색 시간을 크게 줄였다는 현장 보고.","sources":[{"name":"예시 G","url":"https://example.com"}]},
+    {"id":"r6","section":"radar","cat":"data","title":"시맨틱 레이어를 에이전트 도구로 노출하는 오픈 표준 논의","summary":"지표 정의를 MCP 도구 형태로 내보내는 방식이 제안됐다.","sources":[{"name":"예시 H","url":"https://example.com"}]}
+  ],
+  "memo": [
+    {"when":"목","text":"제조 포커스: 디지털 트윈 운영 사례"},
+    {"when":"다음 주","text":"AMR 운영사 처리량 지표 공개 여부"}
+  ]
+}
+</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
+const $=id=>document.getElementById(id);
+const CATS={ax:'AX·일하는 방식',agent:'에이전트',data:'데이터×에이전트',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스',howto:'잘 쓰는 법',industry:'AI 업계',etc:'기타'};
+const ROTA=[['월','ax','AX'],['화','agent','에이전트·데이터'],['수','logistics','물류·교통'],['목','mfg','제조'],['금','model','모델·활용'],['토','etc','리뷰'],['일','etc','심층']];
+const FOCUS={ax:'AX·일하는 방식',agent:'에이전트·데이터',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스·잘 쓰는 법'};
+const KIND={daily:'데일리',weekly:'위클리 리뷰',deep:'심층 리포트'};
+const lab=c=>`<span class="lab" style="--c:var(--c-${esc(c)})">${esc(CATS[c]||c)}</span>`;
+const srcs=a=>(a||[]).length?`<div class="src">${a.map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}</div>`:'';
+const callouts=x=>(x.why?`<div class="why"><b>왜 중요한가</b>${esc(x.why)}</div>`:'')+(x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:'');
+const [Y,M,DD]=(D.date||'2026-01-01').split('-').map(Number);
+const dt=new Date(Date.UTC(Y,M-1,DD)); const dow=(dt.getUTCDay()+6)%7; // 월=0
+const weekDates=ROTA.map((_,i)=>{const t=new Date(dt);t.setUTCDate(DD-dow+i);return t.toISOString().slice(0,10)});
+function drawWeek(list){
+  const have=Object.fromEntries((list||[]).map(x=>[x.date,x]));
+  $('week').innerHTML=ROTA.map(([w,c,l],i)=>{
+    const d=weekDates[i],x=have[d],on=i===dow,col=c==='etc'?'var(--ink)':`var(--c-${c})`;
+    const inner=`${w} ${+d.slice(8)}<b>${l}</b>`;
+    const cls=on?'on':'';
+    return x&&!on?`<a class="${cls}" style="--c:${col}" href="../${x.kind}/${x.date}.html">${inner}</a>`:`<span class="${cls}" style="--c:${col}"${on?' aria-current="page"':''}>${inner}</span>`}).join('');
+}
+drawWeek([]);
+document.title=`AI ${KIND[D.kind]||''} · ${D.date}`;
+$('meta').textContent=`${M}월 ${DD}일 ${D.weekday||ROTA[dow][0]}요일 · 약 ${D.read_min||5}분 읽기`+(D.sample?' · 예시 데이터':'');
+const memo=D.memo||[];
+if($('memo')){$('memo').innerHTML=memo.map(x=>`<li><b>${esc(x.when)}</b><span>${esc(x.text)}</span></li>`).join('');if(!memo.length)$('memo-sec').hidden=true}
+$('foot').textContent='매일 새벽 Claude가 정리합니다. 평일은 요일마다 한 분야를 깊게, 토요일은 한 주 리뷰, 일요일은 심층 리포트입니다. 수치는 원문 링크에서 확인하세요.';
+fetch('../briefings.json').then(r=>r.ok?r.json():[]).then(list=>{
+  drawWeek(list);
+  const i=list.findIndex(x=>x.date===D.date&&x.kind===D.kind); if(i<0) return;
+  const link=(el,x,label)=>{if(!x)return;el.href=`../${x.kind}/${x.date}.html`;el.textContent=label;el.hidden=false};
+  link($('prev'),list[i+1],'← 이전');link($('next'),list[i-1],'다음 →');
+}).catch(()=>{});
+
+$('kick').textContent=`${ROTA[dow][0]}요일 포커스 · ${FOCUS[D.focus]||CATS[D.focus]||''}`;
+$('kick').style.setProperty('--c',`var(--c-${D.focus})`);
+$('title').textContent=D.headline||'AI 데일리';
+const items=D.items||[];
+const S=s=>items.filter(x=>x.section===s);
+$('focus').innerHTML=S('focus').map(x=>`<article class="story" id="${esc(x.id)}">${lab(x.cat)}${x.kr?'<span class="kr">국내</span>':''}
+  <h2>${esc(x.title)}</h2>${x.dek?`<p class="dek">${esc(x.dek)}</p>`:''}
+  ${(Array.isArray(x.body)?x.body:[x.body||x.summary]).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}${callouts(x)}${srcs(x.sources)}</article>`).join('');
+const t=S('try');
+$('try').innerHTML=t.map(x=>`<div class="try">${lab(x.cat)}<h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${x.mine?`<div class="mine"><b>이렇게 해보기</b>${esc(x.mine)}</div>`:''}${srcs(x.sources)}</div>`).join('');
+if(!t.length) $('try-sec').hidden=true;
+const order=Object.keys(CATS);
+const r=S('radar').sort((a,b)=>order.indexOf(a.cat)-order.indexOf(b.cat));
+$('radar').innerHTML=r.map(x=>`<li>${lab(x.cat)}<div><b>${esc(x.title)}${x.kr?'<span class="kr">국내</span>':''}</b><p>${esc(x.summary)}</p>${srcs(x.sources)}</div></li>`).join('');
+if(!r.length) $('radar-sec').hidden=true;
+}
+</script>
+</body>
+</html>

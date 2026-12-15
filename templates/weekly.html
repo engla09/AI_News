@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 브리핑</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* VOICE 아침에 한 분야를 제대로 읽는 시간. 평일은 포커스 1~2편 + 분야별 한 줄, 주말은 리뷰와 심층.
+   PICTURE 상단 요일 띠: 이번 주 어디쯤인지, 오늘이 어느 분야의 날인지 한눈에.
+   COLOUR 흰 바탕+먹색, 분야 8색(요일 띠·레이더·라벨에서 같은 색). TYPE IBM Plex Sans KR. LAYOUT 한 단 680px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#FFFFFF,#16181C);--ink:light-dark(#191C22,#ECEEF2);--sub:light-dark(#5D636E,#A3A9B4);
+  --line:light-dark(#E6E8EC,#2B2F36);--soft:light-dark(#F5F6F8,#1E2126);--link:light-dark(#1F4FD8,#8FAAFF);--mark:light-dark(#D98E04,#F2B33D);
+  --c-ax:light-dark(#7442C8,#B193EE);--c-agent:light-dark(#2F5BD3,#7E9DF2);--c-data:light-dark(#0F7B63,#4CC3A0);
+  --c-logistics:light-dark(#C2510E,#F2955A);--c-mfg:light-dark(#9A3412,#F07F5C);--c-model:light-dark(#4B5563,#AEB5C0);
+  --c-howto:light-dark(#B3306B,#F07BB0);--c-industry:light-dark(#7A6A2A,#C9B66A);--c-etc:light-dark(#8A8F98,#7C828C)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.72 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:20px 18px 96px}
+.daynav{display:grid;grid-template-columns:1fr auto 1fr;font-size:13px;min-height:20px}
+#next{text-align:right;grid-column:3}#prev{grid-column:1}.daynav a[href$='index.html']{grid-column:2}
+.daynav a{color:var(--sub);text-decoration:none}.daynav a:hover{color:var(--ink)}
+/* 요일 띠 */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:16px 0 22px;font-size:11.5px;line-height:1.3}
+.week a,.week span{display:block;padding:7px 4px 6px;border-top:3px solid var(--c);color:var(--sub);text-decoration:none;text-align:left}
+.week b{display:block;font-size:12.5px;color:var(--ink);font-weight:600}
+.week .on{background:var(--soft);color:var(--ink)}
+.week .on b{color:var(--c)}
+.week .past{opacity:.55}
+@media (max-width:420px){.week{font-size:10.5px}.week a,.week span{padding:6px 2px}}
+.head .kick{font-size:14px;font-weight:600;color:var(--c,var(--sub))}
+.head h1{font-size:27px;line-height:1.3;margin:4px 0 0;letter-spacing:-.02em}
+.head .meta{color:var(--sub);font-size:13.5px;margin-top:8px}
+h2.sec{font-size:13.5px;font-weight:600;color:var(--sub);margin:40px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.lab{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--c)}
+.lab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.why,.mine{margin:12px 0;padding:10px 14px;border-radius:4px;background:var(--soft);font-size:15.5px}
+.why b,.mine b{display:block;font-size:13px;margin-bottom:2px}
+.mine{box-shadow:inset 3px 0 0 var(--mark)}
+.src{font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+.memo ul{list-style:none;margin:0;padding:0}
+.memo li{display:grid;grid-template-columns:76px minmax(0,1fr);padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.memo b{font-weight:600;white-space:nowrap}
+footer{margin-top:40px;font-size:13px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.flow{margin-top:26px}
+.flow+.flow{padding-top:24px;border-top:1px solid var(--line)}
+.flow .labs{display:flex;flex-wrap:wrap;gap:4px 12px}
+.flow h3{font-size:20px;line-height:1.42;margin:6px 0 8px;letter-spacing:-.01em}
+.flow p{margin:0 0 12px}
+.sector{padding:16px 0 14px 14px;border-left:3px solid var(--c);margin-bottom:14px}
+.sector .st{display:block;font-size:17px;font-weight:600;line-height:1.5;margin:4px 0 6px}
+.sector p{margin:0 0 8px;font-size:15.5px}
+.sector ul{margin:6px 0 0;padding:0;list-style:none}
+.sector li{font-size:14.5px;line-height:1.55;padding:5px 0;border-top:1px dashed var(--line)}
+.sector li a{font-weight:600;text-decoration:none}
+.sector li a:hover{text-decoration:underline}
+.sector li span{color:var(--sub)}
+.kr{font-size:12px;font-weight:600;color:var(--sub);margin-left:6px}
+.sns article{padding:12px 0;border-bottom:1px solid var(--line)}
+.sns h3{font-size:16.5px;margin:0 0 4px;line-height:1.5}
+.sns p{margin:0 0 6px;font-size:15.5px}
+.try{border:1.5px solid var(--ink);border-radius:6px;padding:14px 16px}
+.try h3{font-size:17px;margin:4px 0 6px;line-height:1.45}
+.try p{margin:0 0 8px;font-size:15.5px}
+.next{background:var(--soft);border-radius:6px;padding:14px 16px}
+.next ol{margin:0;padding-left:20px}
+.next li{margin:6px 0}
+.next b{display:block;line-height:1.5}
+.next span{color:var(--sub);font-size:15px}
+</style>
+<nav class="daynav" aria-label="다른 날"><a id="prev" hidden></a><a href="../index.html">전체 목록</a><a id="next" hidden></a></nav>
+<nav class="week" id="week" aria-label="이번 주"></nav>
+<header class="head"><div class="kick" id="kick"></div><h1 id="title"></h1><div class="meta" id="meta"></div></header>
+<section id="flows-sec"><h2 class="sec">이번 주를 관통한 흐름</h2><div id="flows"></div></section>
+<section id="sectors-sec"><h2 class="sec">분야별로 무엇이 움직였나</h2><div id="sectors"></div></section>
+<section id="sns-sec" class="sns"><h2 class="sec">LinkedIn·커뮤니티에서 화제가 된 글</h2><div id="sns"></div></section>
+<section id="try-sec"><h2 class="sec">주말에 해볼 것</h2><div id="try"></div></section>
+<section id="next-sec"><h2 class="sec">내일 심층 리포트에서 다룰 두 가지</h2><div class="next"><ol id="deepnext"></ol></div></section>
+<section class="memo" id="memo-sec"><h2 class="sec">다음 주에 지켜볼 것</h2><ul id="memo"></ul></section>
+<footer id="foot"></footer>
+</div>
+
+<!--
+  ===== 예약 작업은 아래 JSON만 채운다. 위의 HTML/CSS와 아래 스크립트는 절대 수정하지 않는다. =====
+  [토요일 위클리 리뷰]
+  flows (2~3개): 여러 소식을 잇는 이번 주 흐름. title, cats(관련 분야 배열), body(문단 2~3개), mine, sources
+  sectors (분야마다 1개, 아래 순서): cat, status(이번 주 한 문장 판정), summary(2~4문장), news([{title, note, source, url, kr}] 2~4개)
+      순서: ax, agent, data, logistics, mfg, model, howto, industry
+  sns (0~3개): title, summary, mine, sources
+  try (선택): title, summary, mine, sources
+  deep_next (정확히 2개): 일요일 심층 리포트 주제. title, reason(왜 이 주제인가 한두 문장)
+  memo: 다음 주에 지켜볼 것 [{when, text}]
+-->
+<script type="application/json" id="data">
+{
+  "date": "2026-12-19",
+  "weekday": "토",
+  "kind": "weekly",
+  "read_min": 12,
+  "headline": "에이전트가 '대화 상대'에서 '맡겨 두는 동료'로 넘어가는 신호가 여러 분야에서 동시에 나온 한 주",
+  "sample": true,
+  "flows": [
+    {"id":"w1","title":"개인 에이전트의 기본값이 '물어보면 답하기'에서 '알아서 해 두기'로","cats":["agent","model","ax"],"body":["이번 주 주요 서비스들이 예약 실행, 계정 연결, 백그라운드 작업을 잇달아 기본 기능으로 넣었다.","조직 쪽에서는 이런 '맡겨 두는' 작업의 책임자와 검토 단계를 어떻게 정할지가 도입 사례의 공통 쟁점으로 떠올랐다."],"mine":"사내 에이전트 전략에서 '대화형'과 '위임형' 업무를 구분해 목록을 만들어 볼 시점.","sources":[{"name":"예시 A","url":"https://example.com"}]},
+    {"id":"w2","title":"현장 자동화 평가 기준이 설비 단위에서 흐름 단위로","cats":["logistics","mfg","data"],"body":["물류·제조 모두에서 개별 설비 성능보다 공정 사이 대기와 예외 처리가 성과를 좌우한다는 사례가 이어졌다."],"mine":"로드맵 성과 지표에 흐름 단위 지표 추가 검토.","sources":[{"name":"예시 B","url":"https://example.com"}]}
+  ],
+  "sectors": [
+    {"cat":"ax","status":"도입보다 업무 재정의가 먼저라는 사례가 늘었다","summary":"국내외 기업 몇 곳이 직무 단위로 에이전트 업무를 나눠 정의하는 작업을 공개했다.","news":[{"title":"국내 제조사 부서별 에이전트 업무 목록 작성","note":"검토 책임자 명시","source":"예시","url":"https://example.com","kr":true}]},
+    {"cat":"agent","status":"개인 에이전트 경쟁이 계정 연결과 예약 실행으로 옮겨 갔다","summary":"메일·캘린더·문서 연결이 기본 기능이 됐고, 차별점은 얼마나 믿고 맡길 수 있는가로 이동 중이다.","news":[{"title":"개인 비서형 에이전트 계정 연결 기본 제공","note":"","source":"예시","url":"https://example.com"}]},
+    {"cat":"data","status":"조용했지만 시맨틱 레이어 표준 논의는 이어졌다","summary":"지표 정의를 에이전트 도구로 내보내는 방식에 대한 제안이 나왔다.","news":[{"title":"시맨틱 레이어 MCP 노출 제안","note":"","source":"예시","url":"https://example.com"}]},
+    {"cat":"logistics","status":"AMR 운영 1~2년차 결과가 나오기 시작했다","summary":"로봇 대수보다 작업 배분이 처리량을 결정한다는 공통 결론.","news":[{"title":"3PL AMR 운영 결과 공개","note":"WES 재배분","source":"예시","url":"https://example.com"},{"title":"항만 자율 야드 트랙터 야간 상시 운영","note":"","source":"예시","url":"https://example.com","kr":true}]},
+    {"cat":"mfg","status":"정비·품질 문서에 생성형 모델을 붙인 사례가 늘었다","summary":"예지보전 알람 이후의 정비 이력 검색과 조치 추천 쪽에서 효과가 보고됐다.","news":[{"title":"정비 이력 요약으로 검색 시간 단축","note":"","source":"예시","url":"https://example.com"}]},
+    {"cat":"model","status":"경량 모델 업데이트가 많았던 주","summary":"가격은 유지하고 도구 호출 정확도를 높인 업데이트가 이어졌다.","news":[{"title":"경량 모델 새 버전","note":"","source":"예시","url":"https://example.com"}]},
+    {"cat":"howto","status":"'길게 지시하지 말고 판단 기준을 주라'가 화두","summary":"모델사 엔지니어들이 최신 모델에는 세부 절차보다 목표·제약·예시가 낫다는 경험을 공유했다.","news":[{"title":"프롬프트 작성 가이드 업데이트","note":"","source":"예시","url":"https://example.com"}]}
+  ],
+  "sns": [
+    {"title":"'에이전트 도입은 권한 단계 설계가 먼저'라는 실무 리더의 글","summary":"규제 산업에서 결정 권한을 단계별로 넘긴 경험을 정리했다. 댓글에서는 단계별 감사 로그 방식이 많이 공유됐다.","mine":"권한 단계 정의를 전략 문서에 반영.","sources":[{"name":"LinkedIn 예시","url":"https://example.com"}]}
+  ],
+  "try": {"title":"개인 에이전트에 매주 반복 업무 하나 맡겨 보기","summary":"예약 실행 기능으로 주간 보고 초안을 만들게 해 보기.","mine":"월요일 아침 실행, 지난주 메일·일정 요약 → 초안까지만.","sources":[{"name":"예시","url":"https://example.com"}]},
+  "deep_next": [
+    {"title":"개인 에이전트, 무엇을 맡기고 무엇을 남길까","reason":"이번 주 가장 많은 출시가 몰린 영역이고 사내 위임형 업무 설계와 바로 이어진다."},
+    {"title":"물류 자동화 성과는 왜 흐름 단위로 재야 하나","reason":"현장 사례가 한 주에 여럿 쌓여 비교가 가능해졌다."}
+  ],
+  "memo": [
+    {"when":"월","text":"AX 포커스: 위임형 업무 설계 사례"},
+    {"when":"다음 주","text":"주요 모델사 연말 업데이트 발표 예정"}
+  ]
+}
+</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
+const $=id=>document.getElementById(id);
+const CATS={ax:'AX·일하는 방식',agent:'에이전트',data:'데이터×에이전트',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스',howto:'잘 쓰는 법',industry:'AI 업계',etc:'기타'};
+const ROTA=[['월','ax','AX'],['화','agent','에이전트·데이터'],['수','logistics','물류·교통'],['목','mfg','제조'],['금','model','모델·활용'],['토','etc','리뷰'],['일','etc','심층']];
+const FOCUS={ax:'AX·일하는 방식',agent:'에이전트·데이터',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스·잘 쓰는 법'};
+const KIND={daily:'데일리',weekly:'위클리 리뷰',deep:'심층 리포트'};
+const lab=c=>`<span class="lab" style="--c:var(--c-${esc(c)})">${esc(CATS[c]||c)}</span>`;
+const srcs=a=>(a||[]).length?`<div class="src">${a.map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}</div>`:'';
+const callouts=x=>(x.why?`<div class="why"><b>왜 중요한가</b>${esc(x.why)}</div>`:'')+(x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:'');
+const [Y,M,DD]=(D.date||'2026-01-01').split('-').map(Number);
+const dt=new Date(Date.UTC(Y,M-1,DD)); const dow=(dt.getUTCDay()+6)%7; // 월=0
+const weekDates=ROTA.map((_,i)=>{const t=new Date(dt);t.setUTCDate(DD-dow+i);return t.toISOString().slice(0,10)});
+function drawWeek(list){
+  const have=Object.fromEntries((list||[]).map(x=>[x.date,x]));
+  $('week').innerHTML=ROTA.map(([w,c,l],i)=>{
+    const d=weekDates[i],x=have[d],on=i===dow,col=c==='etc'?'var(--ink)':`var(--c-${c})`;
+    const inner=`${w} ${+d.slice(8)}<b>${l}</b>`;
+    const cls=on?'on':'';
+    return x&&!on?`<a class="${cls}" style="--c:${col}" href="../${x.kind}/${x.date}.html">${inner}</a>`:`<span class="${cls}" style="--c:${col}"${on?' aria-current="page"':''}>${inner}</span>`}).join('');
+}
+drawWeek([]);
+document.title=`AI ${KIND[D.kind]||''} · ${D.date}`;
+$('meta').textContent=`${M}월 ${DD}일 ${D.weekday||ROTA[dow][0]}요일 · 약 ${D.read_min||5}분 읽기`+(D.sample?' · 예시 데이터':'');
+const memo=D.memo||[];
+if($('memo')){$('memo').innerHTML=memo.map(x=>`<li><b>${esc(x.when)}</b><span>${esc(x.text)}</span></li>`).join('');if(!memo.length)$('memo-sec').hidden=true}
+$('foot').textContent='매일 새벽 Claude가 정리합니다. 평일은 요일마다 한 분야를 깊게, 토요일은 한 주 리뷰, 일요일은 심층 리포트입니다. 수치는 원문 링크에서 확인하세요.';
+fetch('../briefings.json').then(r=>r.ok?r.json():[]).then(list=>{
+  drawWeek(list);
+  const i=list.findIndex(x=>x.date===D.date&&x.kind===D.kind); if(i<0) return;
+  const link=(el,x,label)=>{if(!x)return;el.href=`../${x.kind}/${x.date}.html`;el.textContent=label;el.hidden=false};
+  link($('prev'),list[i+1],'← 이전');link($('next'),list[i-1],'다음 →');
+}).catch(()=>{});
+
+const mon=new Date(Date.UTC(Y,M-1,DD-dow)),sun=new Date(Date.UTC(Y,M-1,DD-dow+6));
+const md=t=>`${t.getUTCMonth()+1}월 ${t.getUTCDate()}일`;
+$('kick').textContent=`위클리 리뷰 · ${md(mon)}~${md(sun)}`;
+$('title').textContent=D.headline||'위클리 리뷰';
+const fl=D.flows||[];
+$('flows').innerHTML=fl.map(x=>`<article class="flow" id="${esc(x.id)}"><div class="labs">${(x.cats||[]).map(lab).join('')}</div><h3>${esc(x.title)}</h3>
+  ${(Array.isArray(x.body)?x.body:[x.body||x.summary]).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}${callouts(x)}${srcs(x.sources)}</article>`).join('');
+if(!fl.length)$('flows-sec').hidden=true;
+const order=Object.keys(CATS);
+const se=(D.sectors||[]).slice().sort((a,b)=>order.indexOf(a.cat)-order.indexOf(b.cat));
+$('sectors').innerHTML=se.map(x=>`<section class="sector" style="--c:var(--c-${esc(x.cat)})">${lab(x.cat)}<span class="st">${esc(x.status)}</span>${x.summary?`<p>${esc(x.summary)}</p>`:''}
+  ${(x.news||[]).length?`<ul>${x.news.map(n=>`<li><a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">${esc(n.title)}</a>${n.kr?'<span class="kr">국내</span>':''}${n.note?` <span>· ${esc(n.note)}</span>`:''}${n.source?` <span>(${esc(n.source)})</span>`:''}</li>`).join('')}</ul>`:''}</section>`).join('');
+if(!se.length)$('sectors-sec').hidden=true;
+const sn=D.sns||[];
+$('sns').innerHTML=sn.map(x=>`<article><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:''}${srcs(x.sources)}</article>`).join('');
+if(!sn.length)$('sns-sec').hidden=true;
+const t=D.try;
+if(t&&t.title){$('try').innerHTML=`<div class="try"><h3>${esc(t.title)}</h3><p>${esc(t.summary)}</p>${t.mine?`<div class="mine"><b>이렇게 해보기</b>${esc(t.mine)}</div>`:''}${srcs(t.sources)}</div>`}else $('try-sec').hidden=true;
+const dn=D.deep_next||[];
+$('deepnext').innerHTML=dn.map(x=>`<li><b>${esc(x.title)}</b><span>${esc(x.reason)}</span></li>`).join('');
+if(!dn.length)$('next-sec').hidden=true;
+}
+</script>
+</body>
+</html>

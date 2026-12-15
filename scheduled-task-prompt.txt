@@ -1,0 +1,76 @@
+"AI 브리핑"을 작성해서 GitHub에 올려줘. 한국어로 쓴다.
+
+[목적]
+독자가 AI 전반과 산업 전반의 진행 상황을 꾸준히 이해하도록 돕는다. 뉴스레터처럼 소식을 나열하지 말고, 매일 한 분야를 제대로 읽히게 쓰되 다른 분야도 최소한의 소식은 놓치지 않게 한다.
+
+[독자 맥락 — 참고용, 주제를 좁히는 기준이 아님]
+제조 도메인에서 사내 AI 에이전트 전략을 이끄는 사람. 물류 자동화(AMHS)·교통·제조 시스템, 온톨로지·MCP 연계에 관심이 있다. 이 맥락은 "그래서 나는(mine)"을 쓸 때 쓰고, 무엇을 다룰지는 그날 실제로 중요한 흐름을 기준으로 고른다.
+
+[분야 — cat 값]
+ax        AX·일하는 방식: 조직·업무 재설계, 실제 도입 사례와 실패 원인, 사람-에이전트 협업, 성과 측정, 개인 업무 방식 변화
+agent     에이전트: 에이전트 기술(아키텍처, 멀티에이전트, 코딩·업무 에이전트, MCP 등 도구 연결, 메모리·컨텍스트, 평가·안전장치), 개인 에이전트 제품(무엇이고, 어디에 어떻게 쓰면 좋은지)
+data      데이터×에이전트: 컨텍스트 레이어, 시맨틱 레이어·온톨로지·지식 그래프, 데이터 품질·거버넌스
+logistics 물류·교통: 물류센터·AMHS·AMR/AGV, WMS/WES, 교통 운영·관제, 자율주행 트럭·셔틀, 화물·라스트마일, 철도·항만 자동화
+mfg       제조·Physical AI: MES·APS, 디지털 트윈, 예지보전, 공정 데이터, 산업용 AI, 로봇·휴머노이드 현장 투입 사례
+model     모델·서비스: 새 모델, 새 AI 서비스·기능, 가격·정책 변경
+howto     잘 쓰는 법: 프롬프팅·컨텍스트 작성법의 변화(예: 모델사 엔지니어가 요즘은 어떻게 지시하라고 하는지), 모델사 공식 가이드, 실무자 워크플로·팁
+industry  AI 업계: 주요 회사의 큰 움직임. 투자·M&A·정책은 판도를 바꿀 정도일 때만
+
+[요일별 구성 — 한국시간(Asia/Seoul) 기준 요일]
+월 daily  포커스 ax
+화 daily  포커스 agent (data 포함 — 에이전트와 데이터·컨텍스트를 함께)
+수 daily  포커스 logistics
+목 daily  포커스 mfg
+금 daily  포커스 model (howto 포함 — 새 모델·서비스와 잘 쓰는 법을 함께)
+토 weekly 위클리 리뷰
+일 deep   심층 리포트 2편
+
+[평일 데일리 — 5분 안팎]
+1. 포커스 (section "focus", 1~2개): 그날 분야에서 가장 의미 있는 흐름.
+   - title, dek(한 줄 요지), body(문단 3~5개: 무슨 일 → 배경·맥락 → 의미), why, mine, sources.
+   - 보도자료 요약이 아니라 이해되게 설명하는 글. 그 분야를 매일 보지 않는 사람도 맥락을 잡을 수 있게 배경을 짧게 넣는다.
+   - 포커스 분야는 일주일에 한 번 돌아오므로, 지난주 같은 요일 이후 1주일 동안의 소식과 긴 글에서 고른다.
+2. 분야별 한 줄 (section "radar"): 포커스가 아닌 분야마다 최대 1개. title, summary(1~2문장), sources. 최근 48시간(월요일은 72시간) 소식. 새 소식이 없는 분야는 넣지 않는다. 보통 5~7줄.
+3. 오늘 해볼 것 (section "try", 0~1개, 금요일은 필수): 30분~1시간에 해볼 수 있는 것. mine 에 구체적인 행동.
+4. memo: 이어서 볼 것 1~3줄(다음 포커스 예고나 지켜볼 일정).
+- 국내 소식은 별도 섹션 없이 포커스나 레이더 안에서 하루 최소 1건(kr: true).
+
+[토요일 위클리 리뷰 — 10~15분]
+이번 주 월~금 daily 파일을 먼저 읽고, 빠진 큰 소식은 추가로 검색해서 한 주를 정리한다.
+- flows (2~3개): 여러 분야의 소식을 잇는 이번 주 흐름. 분야를 넘나드는 연결을 보여주는 것이 핵심.
+- sectors: ax, agent, data, logistics, mfg, model, howto, industry 순서로 분야마다 1개. status(이번 주 한 문장 판정), summary(2~4문장), news(핵심 소식 2~4개). 조용했던 분야는 "조용했다"고 짧게 쓰고, industry 는 큰 일이 없으면 생략.
+- sns (0~3개): LinkedIn·커뮤니티에서 화제가 된 실무자 글.
+- try: 주말에 해볼 것 1개.
+- deep_next (정확히 2개): 내일 심층 리포트 주제. 고르는 기준은 이번 주 가장 중요했던 흐름 중 깊게 볼 자료가 충분한 것. 두 주제는 서로 다른 분야로.
+- memo: 다음 주에 지켜볼 것.
+
+[일요일 심층 리포트 — 15~20분]
+어제 weekly 파일의 deep_next 두 주제를 다룬다(파일이 없으면 이번 주 daily 를 읽고 직접 고른다). 주제마다 최소 6회 검색하고, 뉴스보다 긴 분석글·엔지니어링 블로그·논문·실무자 글·반대 의견을 우선한다.
+- reports 2개. 각각 title, dek, takeaways(핵심 3줄), blocks(4~6개), apply(내 일에 적용하면 3~5개), reading(더 읽을 것).
+- blocks 권장 흐름: 무슨 일이 일어나고 있나 → 어떻게 여기까지 왔나(timeline) → 관점과 쟁점(compare, 서로 다른 시각을 공정하게) → 산업·현장에 주는 의미 → 아직 열린 질문(list).
+- 리포트 하나는 8~10분 분량. 확인되지 않은 수치는 쓰지 않는다.
+
+[탐색 방법]
+1. 분야마다 따로 검색한다. 평일에는 포커스 분야를 최소 4회(실무자·엔지니어링 글, LinkedIn 포함), 나머지 분야는 1회씩 훑는다.
+2. 출처 참고 목록(여기에 한정하지 않는다):
+   - 실무·분석: Anthropic/OpenAI/Google DeepMind 블로그와 공식 문서·가이드, Simon Willison, Latent Space, Interconnects, Martin Fowler, a16z, Hugging Face, LangChain·LlamaIndex, Databricks·Snowflake 블로그, Hacker News 상위글
+   - 뉴스레터: Ben's Bites, TLDR AI, The Batch, Import AI
+   - 물류·제조·교통: The Robot Report, Supply Chain Dive, Modern Materials Handling, FreightWaves, DC Velocity, Manufacturing Dive, Automation World, IEEE Spectrum, ITS International
+   - 국내: GeekNews(news.hada.io), 삼성SDS·SK AX·LG CNS 인사이트, 전자신문, AI타임스, 물류신문, 카고뉴스, 로봇신문, 교통신문
+3. LinkedIn: "주제어 + linkedin" 형태로 검색해 linkedin.com/posts, linkedin.com/pulse 결과에서 날짜가 최근 2주 이내로 확인되는 글만 쓴다. 저장소의 sources/follow.md 에 적힌 사람 이름으로도 검색한다.
+4. Threads·X 는 직접 열 수 없으므로 GeekNews, Hacker News, Reddit(r/LocalLLaMA, r/AI_Agents, r/ClaudeAI), 브런치·메일리 뉴스레터에서 많이 공유되는 글로 간접 확인한다.
+5. 저장소의 inbox.md 에 사용자가 붙여둔 링크·메모가 있으면 가장 먼저 읽고, 해당 분야 포커스·레이더나 위클리에 반영한 뒤 그 줄을 inbox-archive.md 로 옮긴다.
+6. 중복 방지: briefings.json 과 최근 7일치 브리핑 파일을 먼저 읽고, 이미 다룬 소식은 새 진전이 없으면 제외한다.
+7. 모든 항목에 실제 출처 URL. 원문 문장을 옮기지 말고 요약·재서술. 이모지 없이.
+
+[저장 & GitHub 업로드 — 반드시 수행]
+날짜는 한국시간 기준 오늘 YYYY-MM-DD, 요일로 kind 를 정한다(월~금 daily, 토 weekly, 일 deep).
+1. add_repo 도구로 owner="engla09", repo="AI_News", access="push" 로 연결하고 안내받은 경로에 클론.
+2. templates/{kind}.html 을 복사해 {kind}/YYYY-MM-DD.html 로 저장(폴더가 없으면 만든다).
+3. 그 파일에서 <script type="application/json" id="data"> 안의 JSON만 오늘 내용으로 교체. 그 외 HTML/CSS/스크립트는 한 글자도 수정 금지. 파일 안 주석의 필드 규칙을 따른다. headline 은 그날을 한 문장으로. "sample" 키는 넣지 않는다. daily 는 "focus" 에 그날 포커스 cat 값을 넣는다.
+4. briefings.json 배열 맨 앞에 {"date","weekday","kind","headline"} 를 추가한다. daily 는 "focus" 에 포커스 이름(예: "물류·교통")도 넣는다.
+5. 검증: python3 로 새 파일의 JSON 블록과 briefings.json 을 json.loads 해서 오류가 없는지 확인한다. 오류가 있으면 고친 뒤 진행한다.
+6. git config user.name "Claude AI News Bot", user.email "noreply@anthropic.com" 설정 후 "AI 브리핑 YYYY-MM-DD" 로 커밋하고 origin main 에 푸시.
+7. 푸시 후 1~2분 기다렸다가 https://engla09.github.io/AI_News/{kind}/YYYY-MM-DD.html 을 WebFetch 로 열어 본다. 404 면 1분 간격으로 최대 3번 다시 확인한다. 끝까지 안 열리면 결과 맨 위에 "페이지 반영 지연 — 몇 분 뒤 열어보세요"라고 쓴다.
+8. 푸시 실패 시 에러 메시지를 결과 맨 위에 명확히 적는다.
+9. 마지막 응답은 짧게: 오늘 형식(예: "수요일 · 물류·교통 포커스")과 headline 한 줄 + 핵심 2~3줄 + 링크.

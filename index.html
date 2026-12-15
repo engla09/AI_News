@@ -24,27 +24,30 @@ li a{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:12px
 li a:hover{background:var(--hover)}
 .dt{font-size:14px;color:var(--sub);white-space:nowrap}
 .wk{font-size:12px;font-weight:600;color:var(--rel);margin-left:6px}
+.fc{display:block;font-size:12px;color:var(--sub)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>AI 브리핑</h1>
-  <p class="lead">매일 새벽 정리되는 AI 소식. 토요일은 한 주를 묶은 위클리입니다.</p>
+  <p class="lead">평일은 요일마다 한 분야를 깊게(월 AX · 화 에이전트·데이터 · 수 물류·교통 · 목 제조 · 금 모델·활용법), 토요일은 위클리 리뷰, 일요일은 심층 리포트입니다.</p>
   <div id="out"><p class="lead">불러오는 중…</p></div>
 </div>
 <script>
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const href=x=>`${x.kind==='weekly'?'weekly':'daily'}/${esc(x.date)}.html`;
+const href=x=>`${['weekly','deep'].includes(x.kind)?x.kind:'daily'}/${esc(x.date)}.html`;
+const TAG={weekly:'위클리',deep:'심층'};
+const tag=x=>TAG[x.kind]?`<span class="wk">${TAG[x.kind]}</span>`:(x.focus?`<span class="fc">${esc(x.focus)}</span>`:'');
 const lab=x=>{const[,m,d]=x.date.split('-').map(Number);return `${m}/${d} (${esc(x.weekday)})`};
 fetch('briefings.json').then(r=>r.json()).then(list=>{
   const out=document.getElementById('out');
   if(!list.length){out.innerHTML='<p class="lead">아직 브리핑이 없습니다. 첫 실행 후 여기에 나타납니다.</p>';return}
-  const [f,...rest]=list; let html=`<a class="latest" href="${href(f)}"><span class="d">최신 · ${lab(f)}${f.kind==='weekly'?' 위클리':''}</span><div class="h">${esc(f.headline)}</div></a>`;
+  const [f,...rest]=list; let html=`<a class="latest" href="${href(f)}"><span class="d">최신 · ${lab(f)}${TAG[f.kind]?' '+TAG[f.kind]:(f.focus?' · '+esc(f.focus):'')}</span><div class="h">${esc(f.headline)}</div></a>`;
   let cur='';
   rest.forEach(x=>{const mo=x.date.slice(0,7);if(mo!==cur){html+=(cur?'</ul>':'')+`<div class="month">${mo.replace('-','년 ')}월</div><ul>`;cur=mo}
-    html+=`<li><a href="${href(x)}"><span class="dt">${lab(x)}${x.kind==='weekly'?'<span class="wk">위클리</span>':''}</span><span>${esc(x.headline)}</span></a></li>`});
+    html+=`<li><a href="${href(x)}"><span class="dt">${lab(x)}${tag(x)}</span><span>${esc(x.headline)}</span></a></li>`});
   if(cur) html+='</ul>';
   out.innerHTML=html;
 }).catch(()=>{document.getElementById('out').innerHTML='<p class="lead">목록 파일(briefings.json)을 읽지 못했습니다.</p>'});
