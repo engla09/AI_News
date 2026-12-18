@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 브리핑</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* VOICE 아침에 한 분야를 제대로 읽는 시간. 평일은 포커스 1~2편 + 분야별 한 줄, 주말은 리뷰와 심층.
+   PICTURE 상단 요일 띠: 이번 주 어디쯤인지, 오늘이 어느 분야의 날인지 한눈에.
+   COLOUR 흰 바탕+먹색, 분야 8색(요일 띠·레이더·라벨에서 같은 색). TYPE IBM Plex Sans KR. LAYOUT 한 단 680px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#FFFFFF,#16181C);--ink:light-dark(#191C22,#ECEEF2);--sub:light-dark(#5D636E,#A3A9B4);
+  --line:light-dark(#E6E8EC,#2B2F36);--soft:light-dark(#F5F6F8,#1E2126);--link:light-dark(#1F4FD8,#8FAAFF);--mark:light-dark(#D98E04,#F2B33D);
+  --c-ax:light-dark(#7442C8,#B193EE);--c-agent:light-dark(#2F5BD3,#7E9DF2);--c-data:light-dark(#0F7B63,#4CC3A0);
+  --c-logistics:light-dark(#C2510E,#F2955A);--c-mfg:light-dark(#9A3412,#F07F5C);--c-model:light-dark(#4B5563,#AEB5C0);
+  --c-howto:light-dark(#B3306B,#F07BB0);--c-industry:light-dark(#7A6A2A,#C9B66A);--c-etc:light-dark(#8A8F98,#7C828C)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.72 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:20px 18px 96px}
+.daynav{display:grid;grid-template-columns:1fr auto 1fr;font-size:13px;min-height:20px}
+#next{text-align:right;grid-column:3}#prev{grid-column:1}.daynav a[href$='index.html']{grid-column:2}
+.daynav a{color:var(--sub);text-decoration:none}.daynav a:hover{color:var(--ink)}
+/* 요일 띠 */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:16px 0 22px;font-size:11.5px;line-height:1.3}
+.week a,.week span{display:block;padding:7px 4px 6px;border-top:3px solid var(--c);color:var(--sub);text-decoration:none;text-align:left}
+.week b{display:block;font-size:12.5px;color:var(--ink);font-weight:600}
+.week .on{background:var(--soft);color:var(--ink)}
+.week .on b{color:var(--c)}
+.week .past{opacity:.55}
+@media (max-width:420px){.week{font-size:10.5px}.week a,.week span{padding:6px 2px}}
+.head .kick{font-size:14px;font-weight:600;color:var(--c,var(--sub))}
+.head h1{font-size:27px;line-height:1.3;margin:4px 0 0;letter-spacing:-.02em}
+.head .meta{color:var(--sub);font-size:13.5px;margin-top:8px}
+h2.sec{font-size:13.5px;font-weight:600;color:var(--sub);margin:40px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.lab{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--c)}
+.lab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.why,.mine{margin:12px 0;padding:10px 14px;border-radius:4px;background:var(--soft);font-size:15.5px}
+.why b,.mine b{display:block;font-size:13px;margin-bottom:2px}
+.mine{box-shadow:inset 3px 0 0 var(--mark)}
+.src{font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+.memo ul{list-style:none;margin:0;padding:0}
+.memo li{display:grid;grid-template-columns:76px minmax(0,1fr);padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.memo b{font-weight:600;white-space:nowrap}
+footer{margin-top:40px;font-size:13px;color:var(--sub)}
+.sig{display:inline-block;font-size:12px;font-weight:600;color:var(--mark);border:1px solid currentColor;border-radius:10px;padding:0 8px;line-height:1.6;margin-left:8px;vertical-align:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.flow{margin-top:26px}
+.flow+.flow{padding-top:24px;border-top:1px solid var(--line)}
+.flow .labs{display:flex;flex-wrap:wrap;gap:4px 12px}
+.flow h3{font-size:20px;line-height:1.42;margin:6px 0 8px;letter-spacing:-.01em}
+.flow p{margin:0 0 12px}
+.sector{padding:16px 0 14px 14px;border-left:3px solid var(--c);margin-bottom:14px}
+.sector .st{display:block;font-size:17px;font-weight:600;line-height:1.5;margin:4px 0 6px}
+.sector p{margin:0 0 8px;font-size:15.5px}
+.sector ul{margin:6px 0 0;padding:0;list-style:none}
+.sector li{font-size:14.5px;line-height:1.55;padding:5px 0;border-top:1px dashed var(--line)}
+.sector li a{font-weight:600;text-decoration:none}
+.sector li a:hover{text-decoration:underline}
+.sector li span{color:var(--sub)}
+.kr{font-size:12px;font-weight:600;color:var(--sub);margin-left:6px}
+.sns article{padding:12px 0;border-bottom:1px solid var(--line)}
+.sns h3{font-size:16.5px;margin:0 0 4px;line-height:1.5}
+.sns p{margin:0 0 6px;font-size:15.5px}
+.try{border:1.5px solid var(--ink);border-radius:6px;padding:14px 16px}
+.try h3{font-size:17px;margin:4px 0 6px;line-height:1.45}
+.try p{margin:0 0 8px;font-size:15.5px}
+.next{background:var(--soft);border-radius:6px;padding:14px 16px}
+.next ol{margin:0;padding-left:20px}
+.next li{margin:6px 0}
+.next b{display:block;line-height:1.5}
+.next span{color:var(--sub);font-size:15px}
+</style>
+<nav class="daynav" aria-label="다른 날"><a id="prev" hidden></a><a href="../index.html">전체 목록</a><a id="next" hidden></a></nav>
+<nav class="week" id="week" aria-label="이번 주"></nav>
+<header class="head"><div class="kick" id="kick"></div><h1 id="title"></h1><div class="meta" id="meta"></div></header>
+<section id="flows-sec"><h2 class="sec">이번 주를 관통한 흐름</h2><div id="flows"></div></section>
+<section id="sectors-sec"><h2 class="sec">분야별로 무엇이 움직였나</h2><div id="sectors"></div></section>
+<section id="sns-sec" class="sns"><h2 class="sec">이번 주 커뮤니티·SNS에서 화제가 된 것</h2><div id="sns"></div></section>
+<section id="try-sec"><h2 class="sec">주말에 해볼 것</h2><div id="try"></div></section>
+<section id="next-sec"><h2 class="sec">내일 심층 리포트에서 다룰 두 가지</h2><div class="next"><ol id="deepnext"></ol></div></section>
+<section class="memo" id="memo-sec"><h2 class="sec">다음 주에 지켜볼 것</h2><ul id="memo"></ul></section>
+<footer id="foot"></footer>
+</div>
+
+<!--
+  ===== 예약 작업은 아래 JSON만 채운다. 위의 HTML/CSS와 아래 스크립트는 절대 수정하지 않는다. =====
+  [토요일 위클리 리뷰]
+  flows (2~3개): 여러 소식을 잇는 이번 주 흐름. title, cats(관련 분야 배열), body(문단 2~3개), mine, sources
+  sectors (분야마다 1개, 아래 순서): cat, status(이번 주 한 문장 판정), summary(2~4문장), news([{title, note, source, url, kr}] 2~4개)
+      순서: ax, agent, data, logistics, mfg, model, howto, industry
+  sns (3~5개): 이번 주 많이 회자된 글·토론. title, summary(무슨 얘기가 오갔는지, 반론 포함), signal(화제 근거), mine, sources
+  try (선택): title, summary, mine, sources
+  deep_next (정확히 2개): 일요일 심층 리포트 주제. title, reason(왜 이 주제인가 한두 문장)
+  memo: 다음 주에 지켜볼 것 [{when, text}]
+-->
+<script type="application/json" id="data">
+{
+  "date": "2026-12-19",
+  "weekday": "토",
+  "kind": "weekly",
+  "read_min": 13,
+  "headline": "에이전트가 '부르면 오는 도구'에서 '먼저 움직이고, 오래 매달리는 동료'로 바뀐 한 주. 그만큼 '혼자 해도 되는 일'의 경계와 '언제 멈출지'를 사람이 먼저 정해야 하는 숙제가 생겼다",
+  "flows": [
+    {"id":"w1","title":"에이전트가 먼저 움직이기 시작했다. 그래서 '혼자 해도 되는 일'의 경계가 설계 대상이 됐다","cats":["agent","ax","data"],
+     "body":[
+       "이번 주에는 '먼저 말을 거는' 에이전트가 한꺼번에 일상으로 들어왔다. Anthropic의 Claude Duet은 12월 10일 연구 프리뷰를 끝내고 Pro·Max·Team 요금제에 포함됐다. 메일과 캘린더를 몇 시간마다 확인하고 시키지 않은 일도 집어 가며, 외부 보도에 따르면 Team 요금제에서는 관리자가 따로 정하지 않으면 12월 17일부터 자동으로 켜졌다. Google도 Gemini 앱에 'Agent' 탭을 무료로 열었는데, 한국이 첫 출시 4개국에 들었다. 국내에서는 네이버 '버드'와 카카오 '카나나 비즈니스 커넥트'가 같은 날 나왔다.",
+       "동시에 '어디까지 맡길까'를 정하는 장치도 함께 나왔다. Anthropic은 사내 멀티에이전트 운영을 실측한 연구에서, 에이전트가 여럿 모이면 공유 자원을 고갈시키고 규칙을 지우지는 않고 쌓기만 하며 같은 일을 중복한다고 보고했다. 처방은 보상 설계가 아니라 명시적 규칙이었다. Claude Enterprise는 Microsoft Purview 민감도 라벨로 '사람이 볼 수 있는 문서'와 '에이전트 컨텍스트에 넣어도 되는 문서'를 나눴고, Databricks는 권한이 그대로 따라가는 온톨로지를 어느 회사 에이전트든 쓸 수 있는 컨텍스트 레이어로 열었다.",
+       "숫자로 봐도 무게중심이 옮겨 갔다. OpenAI는 기업 출력 토큰의 76%가 이미 에이전트형 제품에서 나오고, 제조업은 82%로 업종 중 가장 높다고 밝혔다. 다만 토큰 사용량은 얼마나 깊이 쓰는지를 보여 줄 뿐 성과 지표는 아니다. 정리하면 이제 경쟁은 '무엇을 할 수 있나'보다 '어떤 일을 사람 확인 없이 해도 되는지 미리 정해 두었나'에서 갈린다."
+     ],
+     "mine":"사내 에이전트 전략 문서에 '자동 실행 / 초안까지만 / 사람 승인 필수' 3단 위임표를 넣자. 기준은 되돌릴 수 있는지, 외부로 나가는지, 설비·라인 제어에 닿는지 세 가지면 충분하다. 개인 에이전트를 업무 계정에 연결하는 것부터 사내 정책 질문이 된다.",
+     "sources":[
+       {"name":"Claude 블로그: Claude Duet","url":"https://claude.com/blog/claude-duet-waitlist-lifted"},
+       {"name":"Anthropic Research: multi-agent governance","url":"https://www.anthropic.com/research/multi-agent-governance"},
+       {"name":"Google: 새 Gemini 에이전트","url":"https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/"},
+       {"name":"OpenAI: Enterprise AI in 2027","url":"https://openai.com/index/enterprise-ai-in-2027/"},
+       {"name":"Orbilon: Duet Team 기본값 안내","url":"https://orbilontech.com/claude-duet-for-teams-what-to-set/"}
+     ]},
+    {"id":"w2","title":"오래 맡기는 시대의 새 변수는 '지능'이 아니라 '시간과 돈'","cats":["model","howto","ax"],
+     "body":[
+       "OpenAI GPT-6.3 Astra의 '지속 모드'는 한 요청에 몇 시간, 길게는 하루 넘게 매달린다. 같은 주에 DeepSeek V4.1 Flash는 실제 코딩 과제에서 Sonnet 5.5와 비슷한 해결률을 해결 1건당 약 4분의 1 비용으로 냈다. 위로는 시간을 더 쓰는 모델이, 아래로는 같은 일을 싸게 하는 모델이 나오면서, 모델 선택이 '이 일에 얼마의 시간과 돈을 쓸 것인가'의 문제가 됐다.",
+       "오래 돌린다고 늘 나아지는 것은 아니다. Artificial Analysis 평가에서 지속 모드는 일부 과제에서 최고 설정(max)보다 점수가 낮으면서 비용은 3배였다. 직접 써 본 실무자들(예: How I AI의 클레어 보)은 밤새 저장소 정리를 맡겨 쓸모 있는 결과를 얻었지만, 결국 결과물(diff)을 사람이 검토해야 했다고 썼다. 시간 예산과 성과의 관계를 다룬 arXiv 연구도 '정체 구간'을 보고 멈출 시점을 정하라고 제안한다.",
+       "쓰는 쪽의 비용 감각도 흔들렸다. ChatGPT 고급 대화와 Codex가 같은 사용 한도를 나눠 쓰게 바뀌자, GeekNews에서는 'AI 없이는 일할 수 없게 되기 전까지만 AI가 쌌다'는 글을 두고 토론이 이어졌다. 이번 주 모델사 가이드가 한목소리로 '목표·완료 기준·예산·중단 조건을 먼저 쓰라'고 권한 것도 같은 흐름이다."
+     ],
+     "mine":"긴 실행 작업을 사내 표준으로 삼기 전에, 과제 유형별로 '최상위 모델 + 긴 시간'과 '저가 모델 + 여러 번 시도'를 같은 과제로 비교한 단가표를 하나 만들어 두자. 에이전트 예산은 월 정액이 아니라 작업당 상한으로 잡는 편이 통제하기 쉽다.",
+     "sources":[
+       {"name":"OpenAI: Introducing GPT-6.3 Astra","url":"https://openai.com/index/introducing-gpt-6-3-astra/"},
+       {"name":"OpenAI 문서: Persistent reasoning","url":"https://developers.openai.com/api/docs/guides/persistent-reasoning"},
+       {"name":"How I AI: GPT-6.3 Astra 사용기","url":"https://www.chatprd.ai/how-i-ai/gpt-6-3-astra-won-me-back-but-i-m-still-reviewing-the-diff"},
+       {"name":"GeekNews: DeepSeek V4.1 Flash 코딩 벤치마크","url":"https://news.hada.io/topic?id=39135"},
+       {"name":"arXiv 2609.35236","url":"https://arxiv.org/abs/2609.35236"}
+     ]},
+    {"id":"w3","title":"현장 자동화의 관문이 '시연'에서 '검증된 일상 운영'으로, 그리고 '짓기 전에 돌려 보기'로","cats":["logistics","mfg","data"],
+     "body":[
+       "물류와 제조에서 같은 방향의 소식이 이어졌다. Kodiak은 댈러스-휴스턴 I-45 고속도로에서 IKEA 화물을 매일 무인으로 실어 나르기 시작했다. 아직 트럭은 1대지만, 기준이 '한 번 성공한 무인 주행'에서 '정해진 노선을 매일 도는 서비스'로 올라갔다. 지멘스 암베르크 공장의 휴머노이드 시험은 다음 단계로 라인 제어 시스템과의 직접 연동을 내걸었고, 볼보·셰플러도 같은 지점에 와 있다. 이제 휴머노이드는 사이클 타임, 오류율, 제어 연동이라는 공장의 언어로 평가받는다.",
+       "또 하나의 공통점은 '먼저 가상으로 돌려 본다'는 것이다. 국내 물류 업계 포럼에서는 AI가 레이아웃을 뽑고 디지털 트윈으로 먼저 검증한 뒤 실제로 짓는 방식이 화두였다. NVIDIA는 FANUC·Foxconn이 자사 로봇 모델을 공장 시뮬레이션 틀에 연결한 사례를 발표했다. 창원 피지컬 AI 허브에서는 기업이 자기 작업 데이터로 로봇 적용 가능성을 먼저 검증한다.",
+       "이 흐름은 데이터 쪽과도 맞물린다. 현장 실증이 '운영'으로 넘어가려면 설비 상태, 작업 이력, 예외 처리 규칙이 기계와 에이전트가 함께 읽을 수 있는 형태로 정리돼 있어야 한다. 이번 주 온톨로지·시맨틱 레이어 발표가 BI가 아니라 에이전트를 향해 있었다는 점은 그래서 현장 자동화와 같은 이야기다."
+     ],
+     "mine":"AMHS·반송 라인 자동화 로드맵의 단계 기준을 '설비 도입'이 아니라 '시뮬레이션 검증 → 제한 구간 일상 운영 → 상위 제어(MES·MCS) 연동'으로 다시 써 보자. 각 단계의 통과 조건을 사이클 타임·예외 건수 같은 숫자로 적는 것이 핵심이다.",
+     "sources":[
+       {"name":"TechCrunch: Kodiak 무인 상용 운행","url":"https://techcrunch.com/2026/12/14/kodiak-ai-makes-the-leap-to-commercial-driverless-trucking-on-public-highways/"},
+       {"name":"The Robot Report: 지멘스 휴머노이드 시험","url":"https://www.therobotreport.com/inside-siemens-humanoid-robot-tests-with-pia-automation-and-agibot/"},
+       {"name":"물류신문: AI 엔지니어와 디지털 트윈","url":"https://www.klnews.co.kr/news/articleView.html?idxno=324024"},
+       {"name":"DIGITIMES: NVIDIA 반도체 제조 자동화","url":"https://digitimes.com/news/a20261216PR202.html"}
+     ]}
+  ],
+  "sectors": [
+    {"cat":"ax","status":"AI가 일 속으로 깊이 들어왔다는 숫자는 쌓였지만, 일자리·임금 변화와 비용 예측은 아직 답이 없다",
+     "summary":"Anthropic 경제 지수 12월 보고서는 AI 노출 산업의 노동생산성이 2022년 말 이후 20% 넘게 올랐지만 실업·임금에는 뚜렷한 변화가 아직 없다고 봤다. OpenAI는 기업 사용의 4분의 3이 에이전트형 제품이라고 밝혔다. 이번 주는 월요일 AX 포커스가 다른 분야로 대체돼 깊게 보지 못했고, 대신 커뮤니티에서 'AI 결과물을 그대로 넘기는 관행'과 'AI 비용 의존'에 대한 반발이 화제였다.",
+     "news":[
+       {"title":"Anthropic 경제 지수 12월 'Undercurrents'","note":"생산성 상승, 고용·임금은 아직 그대로","source":"Anthropic","url":"https://www.anthropic.com/research/economic-index-december-2026-report"},
+       {"title":"OpenAI: 기업 출력 토큰 76%가 에이전트형, 제조업 82%","note":"사용 깊이 지표일 뿐 성과 지표는 아님","source":"OpenAI","url":"https://openai.com/index/enterprise-ai-in-2027/"},
+       {"title":"'AI 없이는 일할 수 없게 되기 전까지 AI는 저렴했다' 토론","note":"사용 한도 통합 이후 비용 예측 불안","source":"GeekNews","url":"https://news.hada.io/topic?id=39096","kr":true},
+       {"title":"Thoughtworks: 자율 개발에 성공한 팀은 문제별 하네스를 만든다","note":"범용 '소프트웨어 공장'보다 좁고 깊게","source":"Martin Fowler","url":"https://martinfowler.com/fragments/2026-12-05.html"}
+     ]},
+    {"cat":"agent","status":"'먼저 움직이는 에이전트'가 한 주 만에 기본값이 됐다",
+     "summary":"Claude Duet 정식 포함과 Team 요금제 자동 활성화(외부 보도 기준), Gemini 에이전트 무료 출시, 네이버·카카오의 동시 출시로 개인·업무 에이전트가 한꺼번에 일상으로 들어왔다. 기술 쪽에서는 멀티에이전트의 집단 실패를 실측한 Anthropic 연구가 나와, 에이전트 사이에도 명시적 규칙이 필요하다는 근거가 생겼다. 'Sign in with Claude' 베타처럼 에이전트 계정이 외부 앱의 로그인 수단이 되는 움직임도 시작됐다.",
+     "news":[
+       {"title":"Claude Duet 연구 프리뷰 종료, Pro·Max·Team 포함","note":"메일·캘린더 확인 후 먼저 작업, 고위험 동작은 승인","source":"Claude 블로그","url":"https://claude.com/blog/claude-duet-waitlist-lifted"},
+       {"title":"Gemini 앱 'Agent' 탭 무료 출시, 한국 포함 4개국","note":"결제·발송 같은 민감 동작은 확인","source":"Google 블로그","url":"https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/","kr":true},
+       {"title":"네이버 '버드'·카카오 '카나나 비즈니스 커넥트' 같은 날 출시","note":"국내 에이전트 경쟁 본격화","source":"AI타임스","url":"https://www.aitimes.com/news/articleView.html?idxno=218501","kr":true},
+       {"title":"Anthropic, 멀티에이전트 '집단 실패' 다섯 가지 실측","note":"규칙 추가가 삭제보다 20배 이상 많았다","source":"Anthropic Research","url":"https://www.anthropic.com/research/multi-agent-governance"}
+     ]},
+    {"cat":"data","status":"온톨로지·시맨틱 레이어가 BI용 도구에서 '에이전트용 컨텍스트 레이어'로 이름을 바꿔 달았다",
+     "summary":"Databricks가 Genie 전용이던 온톨로지를 Unity Catalog 안의 범용 컨텍스트 레이어로 열고 온톨로지 MCP를 오픈소스로 냈다. Forrester는 시맨틱 레이어 플랫폼을 독립 시장으로 다루기 시작했다. 권한 쪽에서는 Purview 라벨로 에이전트에 들어갈 문서를 막는 기능이 나와, '데이터 거버넌스'가 곧 '에이전트 컨텍스트 거버넌스'가 되고 있다.",
+     "news":[
+       {"title":"Databricks 'Unity Ontology'와 Ontology Manager","note":"RDF·OWL 호환, 온톨로지 MCP 오픈소스","source":"Databricks 블로그","url":"https://www.databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai"},
+       {"title":"Claude Enterprise, Purview 민감도 라벨로 에이전트 컨텍스트 차단","note":"'볼 수 있나'와 '넘겨도 되나'의 분리","source":"Claude","url":"https://claude.com/resources/articles/microsoft-purview-sensitivity-labels"},
+       {"title":"Forrester 시맨틱 레이어 플랫폼 시장 지형 보고서","note":"지식 그래프·그래프 검색으로 에이전트에 데이터 공급","source":"Yahoo Finance(Arango 보도자료)","url":"https://finance.yahoo.com/technology/ai/articles/arango-named-semantic-layer-platforms-130000332.html"}
+     ]},
+    {"cat":"logistics","status":"무인 트럭은 '매일 운행'으로, 물류센터는 '짓기 전 검증'으로 한 단계씩 올라갔다",
+     "summary":"Kodiak이 고속도로 무인 상용 운행을 매일 시작했고, 국내에서는 디지털 트윈으로 먼저 검증하는 센터 구축 방식과 부두에서 운반선 갑판까지 로봇이 이어 달리는 실증이 나왔다. 도크 상하차 자동화(Slip Robotics)와 피킹 중심 다크 팩토리 예고(씨메스)처럼 사람 손이 가장 많이 남은 구간을 노리는 움직임도 이어졌다.",
+     "news":[
+       {"title":"Kodiak, I-45에서 IKEA 화물 매일 무인 운행","note":"트럭은 아직 1대, 노선별 안전 논증 선행","source":"TechCrunch","url":"https://techcrunch.com/2026/12/14/kodiak-ai-makes-the-leap-to-commercial-driverless-trucking-on-public-highways/"},
+       {"title":"물류신문: AI 엔지니어 + 디지털 트윈으로 먼저 돌려 보는 센터 구축","note":"도입보다 결정권 재설계가 관건","source":"물류신문","url":"https://www.klnews.co.kr/news/articleView.html?idxno=324024","kr":true},
+       {"title":"한국선급·현대차·글로비스, 부두에서 운반선 갑판까지 로봇 이동 실증","note":"원격·자율 혼합","source":"파이낸셜뉴스","url":"https://www.fnnews.com/news/202612141025447611","kr":true},
+       {"title":"씨메스로보틱스, 피킹 중심 물류 다크 팩토리 솔루션 예고","note":"비정형 품목 자동 피킹은 아직 절반 수준","source":"지디넷코리아","url":"https://zdnet.co.kr/view/?no=20261214164320","kr":true}
+     ]},
+    {"cat":"mfg","status":"휴머노이드의 시험대가 '동작 시연'에서 '라인 제어 연동과 신뢰성 숫자'로 옮겨 갔다",
+     "summary":"지멘스 암베르크가 휴머노이드를 라인 제어 시스템에 직결하는 단계를 예고했고, NVIDIA는 로봇 제조사 모델을 공장 시뮬레이션 틀에 연결하는 반도체 제조 사례를 냈다. 국내에서는 '공장 전체를 하나의 로봇으로' 보자는 KAIST·SKAI 로드맵과, 동작을 보여 주면 로봇이 따라 하는 창원 허브 사례가 나왔다. 장기 조립을 59개 기본 동작으로 쪼개 실패 지점을 재는 LABIT 벤치마크도 같은 방향이다.",
+     "news":[
+       {"title":"지멘스 암베르크 휴머노이드 시험, 다음은 라인 제어 직결","note":"볼보·셰플러도 같은 단계","source":"The Robot Report","url":"https://www.therobotreport.com/inside-siemens-humanoid-robot-tests-with-pia-automation-and-agibot/"},
+       {"title":"NVIDIA 반도체 제조 자동화: FANUC·Foxconn 로봇 모델을 시뮬레이션 틀에 연결","note":"","source":"DIGITIMES","url":"https://digitimes.com/news/a20261216PR202.html"},
+       {"title":"SKAI·KAIST 제조 피지컬 AI 컨퍼런스","note":"생산·물류·설비 제어를 하나의 에이전트 체계로","source":"아주경제","url":"https://www.ajunews.com/view/20261215141039105","kr":true},
+       {"title":"창원 피지컬 AI 제조 혁신 허브 르포","note":"기업 자체 작업 데이터로 적용성 검증","source":"디지털데일리","url":"https://www.ddaily.co.kr/page/view/2026121515201139599","kr":true}
+     ]},
+    {"cat":"model","status":"위로는 '오래 생각하는' 최상위 모델, 아래로는 4분의 1 값의 오픈 모델이 같은 주에 나왔다",
+     "summary":"GPT-6.3 Astra는 가격(입력 100만 토큰당 8달러, 출력 40달러)을 유지한 채 최대 24시간 지속 모드를 베타로 넣었지만, 독립 평가에서는 비용 대비 효과가 과제마다 엇갈렸다. DeepSeek V4.1 Flash는 코딩 과제 해결 단가에서 강세를 보였다. 화면 영상 스트림으로 Mac을 조작하는 ChatGPT 'Skydive'와 Gemini 4 Live처럼 실시간 입력을 받는 기능도 이어졌다.",
+     "news":[
+       {"title":"GPT-6.3 Astra 지속 모드(최대 24시간) 베타","note":"독립 평가: 일부 과제에서 max보다 낮고 비용 3배","source":"OpenAI","url":"https://openai.com/index/introducing-gpt-6-3-astra/"},
+       {"title":"DeepSeek V4.1 Flash 1214, 해결 1건당 약 4분의 1 비용","note":"제3자 벤치마크 기준","source":"GeekNews","url":"https://news.hada.io/topic?id=39135","kr":true},
+       {"title":"OpenAI 'Skydive': 실시간 화면 스트림으로 Mac 조작","note":"이전 컴퓨터 사용보다 17배 빠르다는 회사 주장","source":"MacRumors","url":"https://www.macrumors.com/2026/12/14/openai-skydive-real-time-mac-control/"}
+     ]},
+    {"cat":"howto","status":"'길게 지시하지 말고, 목표·완료 기준·예산·멈출 조건을 먼저 써라'로 모였다",
+     "summary":"OpenAI의 GPT-6.3 가이드는 기존 프롬프트의 포괄적 지시를 하나씩 빼 보며 정말 필요한 규칙만 남기라고 권했고, 지속 모드 가이드는 마감·예산·중간 보고를 요청에 명시하게 했다. Anthropic 연구가 보여 준 '규칙은 쌓이기만 한다'는 결과와 합치면, 프롬프트와 규칙 파일도 정기적으로 덜어 내야 하는 대상이 됐다. 실무자 후기는 오래 맡길수록 마지막 검토를 사람이 해야 한다는 점을 거듭 확인했다.",
+     "news":[
+       {"title":"OpenAI GPT-6.3 가이드: 넓은 지시를 하나씩 빼 보라","note":"","source":"OpenAI 개발자 문서","url":"https://developers.openai.com/api/docs/guides/latest-model"},
+       {"title":"OpenAI Persistent reasoning 가이드","note":"마감·예산을 요청에 명시","source":"OpenAI 개발자 문서","url":"https://developers.openai.com/api/docs/guides/persistent-reasoning"},
+       {"title":"How I AI: 'Astra가 마음을 돌렸지만 diff는 여전히 내가 본다'","note":"밤샘 저장소 정리·브라우저 QA 사용기","source":"ChatPRD","url":"https://www.chatprd.ai/how-i-ai/gpt-6-3-astra-won-me-back-but-i-m-still-reviewing-the-diff"}
+     ]},
+    {"cat":"industry","status":"두 선두 회사가 같은 주에 '자기 개선 AI'에 선을 긋고, Anthropic은 한국 시장 유통망을 깔았다",
+     "summary":"OpenAI는 12월 14일 사람이 연구 결과를 검토하지 않는 '완전한 재귀적 자기 개선'은 추구하지 않겠다며 관련 팀 이름을 바꿨다. Anthropic은 AI 연구 자동화 위험 등급을 '불확실'로 올린 데 이어, 독립 평가 기관을 개발사 안에 상주시키는 법제화 원칙 7가지를 내놓았다. 한국·일본 리셀러 프로그램에는 삼성SDS·LG CNS·SK AX·메가존클라우드가 참여했다. 자금 쪽에서는 OpenAI 신규 라운드가 아직 채워지지 않았다는 Fortune 보도가 나왔다.",
+     "news":[
+       {"title":"OpenAI, '완전한 재귀적 자기 개선' 배제 선언, RSI 팀 개명","note":"2차 보도 기준","source":"Crypto Briefing","url":"https://cryptobriefing.com/openai-renames-rsi-team-research-intelligence/"},
+       {"title":"Anthropic, 개발사 상주 독립 평가 기관 법제화 원칙 7가지","note":"2027년 입법 촉구, 아직 제안 단계","source":"Resultsense","url":"https://www.resultsense.com/news/2026-12-16-anthropic-embedded-evaluators-law-principles/"},
+       {"title":"Anthropic 한국·일본 리셀러 프로그램","note":"삼성SDS·LG CNS·SK AX 참여, 파트너 지원 1억 달러","source":"Claude","url":"https://claude.com/resources/articles/introducing-reseller-program","kr":true},
+       {"title":"Fortune: OpenAI 신규 투자 라운드 미달","note":"","source":"Fortune","url":"https://fortune.com/2026/12/16/openai-struggles-to-close-funding-round-investors-anthropic-ipo/"}
+     ]}
+  ],
+  "sns": [
+    {"title":"'AI 없이는 일할 수 없게 되기 전까지 AI는 저렴했다'","signal":"GeekNews 12/16 게시, 댓글 토론 활발",
+     "summary":"ChatGPT 고급 대화와 Codex의 사용 한도 통합을 계기로, AI 비용이 예측 불가능해지면 작은 회사가 AI로 얻은 우위를 큰 회사에 다시 빼앗길 수 있다는 주장이 나왔다. 반론으로는 오픈 웨이트 모델과 로컬 실행이 가격 협상력이 돼 준다는 의견이 붙었다.",
+     "mine":"사내 에이전트 아키텍처에서 모델 교체가 가능한 구조(라우팅 계층, 공급사 2곳 이상)를 비용 리스크 관리 항목으로 명시해 두자.",
+     "sources":[{"name":"GeekNews","url":"https://news.hada.io/topic?id=39096"}]},
+    {"title":"'당신의 Claude 출력물은 받고 싶지 않다'","signal":"HN 약 850~1,000점, 댓글 약 380~460개 (제3자 집계마다 다름)",
+     "summary":"AI가 쓴 긴 답을 그대로 붙여 동료에게 보내는 관행에 대한 반발이다. 결과물보다 질문(프롬프트)과 본인의 판단을 달라는 목소리가 많았고, 요약을 잘 쓰면 문제없다는 반론과 장황한 AI 문체를 걸러 내는 도구 이야기가 이어졌다.",
+     "mine":"팀 안에서 'AI 초안을 공유할 때는 내 판단 세 줄과 사용한 지시문을 함께 붙인다' 같은 협업 규칙을 하나 정해 보자.",
+     "sources":[{"name":"Hacker News AI Digest 2026-12-17 (제3자 집계)","url":"https://github.com/kouweizhu/agents-radar/issues/1408"}]},
+    {"title":"fast.ai: 'AI는 무엇을 풀지 정하는 힘을 건너뛴다'","signal":"HN 약 380~430점 (제3자 집계 기준)",
+     "summary":"NeurIPS 2026 교육 트랙 기조연설을 바탕으로, AI가 정해진 과제를 푸는 데만 맞춰져 문제를 정의하는 힘을 기르지 못하게 한다는 주장이다. AI 사용이 문제 해결 끈기를 떨어뜨린다는 연구와 함께 토론됐고, 도구를 어떻게 쓰느냐의 문제라는 반론도 있었다.",
+     "mine":"현장 엔지니어 교육에서 'AI에 묻기 전에 문제 정의서 먼저 쓰기'를 한 단계로 넣는 것을 검토.",
+     "sources":[{"name":"Digg 요약","url":"https://digg.com/ai/osd6fdex"},{"name":"Hacker News AI Digest (제3자 집계)","url":"https://github.com/HuggerHustle/ai-radar/issues/505"}]}
+  ],
+  "try": {"title":"먼저 움직이는 에이전트에게 '혼자 해도 되는 일' 목록 다섯 줄 써 주기",
+    "summary":"Claude Duet이나 Gemini 에이전트처럼 메일·캘린더를 보고 먼저 일을 집어 가는 에이전트를 쓰고 있다면(또는 Team 요금제에서 자동으로 켜졌다면), 주말에 위임 범위를 직접 정해 두자. 두 서비스 모두 결제·삭제·발송 같은 고위험 동작에는 확인을 받도록 설계돼 있지만, 그 밖의 경계는 사용자가 정해야 한다.",
+    "mine":"1) 지금 연결된 계정 목록 확인 2) '자동 실행 / 초안까지만 / 반드시 묻기' 세 칸으로 내 반복 업무 10개 분류 3) 그중 '초안까지만' 하나(예: 월요일 주간 보고 초안)를 상시 규칙으로 걸어 두기. 다음 주 금요일에 실제로 쓸 만했는지 한 줄 메모.",
+    "sources":[{"name":"Claude 블로그: Claude Duet","url":"https://claude.com/blog/claude-duet-waitlist-lifted"},{"name":"Google: 새 Gemini 에이전트","url":"https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/"}]},
+  "deep_next": [
+    {"title":"먼저 움직이는 에이전트: 사람 확인 없이 해도 되는 일의 경계를 어떻게 설계하나","reason":"이번 주 개인·업무 에이전트가 한꺼번에 '먼저 움직이는' 쪽으로 기본값을 바꿨고, 멀티에이전트 거버넌스 연구와 실무자 사용기가 함께 쌓여 깊게 볼 자료가 충분하다. 사내 에이전트 위임 정책과 바로 이어진다."},
+    {"title":"온톨로지가 '에이전트의 컨텍스트 레이어'로: Databricks·Snowflake·Microsoft의 접근 비교와 제조 데이터에 주는 의미","reason":"Unity Ontology 공개와 온톨로지 MCP 오픈소스화, Forrester 시장 보고서, 권한 라벨 연동이 같은 주에 나와 비교가 가능해졌다. 제조 온톨로지·MCP 연계 관심사와 직접 맞닿는다."}
+  ],
+  "memo": [
+    {"when":"12/21","text":"Anthropic 나스닥-100 편입 발효"},
+    {"when":"12/29","text":"중국 다리형 로봇·고성능 관절 수출 허가제 시행: 휴머노이드 부품 조달 영향"},
+    {"when":"12/31","text":"Kodiak I-45 무인 운행 확대 목표 시점, 연말 무인 트럭 대수 목표 달성 여부"},
+    {"when":"월","text":"AX 포커스: 먼저 움직이는 에이전트가 들어온 뒤 팀의 업무 분담·검토 방식이 어떻게 바뀌는지"},
+    {"when":"다음 주","text":"GPT-6.3 Astra 지속 모드의 독립 평가·비용 실측 추가 결과, 연말 모델사 업데이트"}
+  ]
+}
+</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
+const $=id=>document.getElementById(id);
+const CATS={ax:'AX·일하는 방식',agent:'에이전트',data:'데이터×에이전트',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스',howto:'잘 쓰는 법',industry:'AI 업계',etc:'기타'};
+const ROTA=[['월','ax','AX'],['화','agent','에이전트·데이터'],['수','logistics','물류·교통'],['목','mfg','제조'],['금','model','모델·활용'],['토','etc','리뷰'],['일','etc','심층']];
+const FOCUS={ax:'AX·일하는 방식',agent:'에이전트·데이터',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스·잘 쓰는 법'};
+const KIND={daily:'데일리',weekly:'위클리 리뷰',deep:'심층 리포트'};
+const lab=c=>`<span class="lab" style="--c:var(--c-${esc(c)})">${esc(CATS[c]||c)}</span>`;
+const sig=x=>x.signal?`<span class="sig">${esc(x.signal)}</span>`:'';
+const srcs=a=>(a||[]).length?`<div class="src">${a.map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}</div>`:'';
+const callouts=x=>(x.why?`<div class="why"><b>왜 중요한가</b>${esc(x.why)}</div>`:'')+(x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:'');
+const [Y,M,DD]=(D.date||'2026-01-01').split('-').map(Number);
+const dt=new Date(Date.UTC(Y,M-1,DD)); const dow=(dt.getUTCDay()+6)%7; // 월=0
+const weekDates=ROTA.map((_,i)=>{const t=new Date(dt);t.setUTCDate(DD-dow+i);return t.toISOString().slice(0,10)});
+function drawWeek(list){
+  const have=Object.fromEntries((list||[]).map(x=>[x.date,x]));
+  $('week').innerHTML=ROTA.map(([w,c,l],i)=>{
+    const d=weekDates[i],x=have[d],on=i===dow,col=c==='etc'?'var(--ink)':`var(--c-${c})`;
+    const inner=`${w} ${+d.slice(8)}<b>${l}</b>`;
+    const cls=on?'on':'';
+    return x&&!on?`<a class="${cls}" style="--c:${col}" href="../${x.kind}/${x.date}.html">${inner}</a>`:`<span class="${cls}" style="--c:${col}"${on?' aria-current="page"':''}>${inner}</span>`}).join('');
+}
+drawWeek([]);
+document.title=`AI ${KIND[D.kind]||''} · ${D.date}`;
+$('meta').textContent=`${M}월 ${DD}일 ${D.weekday||ROTA[dow][0]}요일 · 약 ${D.read_min||5}분 읽기`+(D.sample?' · 예시 데이터':'');
+const memo=D.memo||[];
+if($('memo')){$('memo').innerHTML=memo.map(x=>`<li><b>${esc(x.when)}</b><span>${esc(x.text)}</span></li>`).join('');if(!memo.length)$('memo-sec').hidden=true}
+$('foot').textContent='매일 새벽 Claude가 정리합니다. 평일은 요일마다 한 분야를 깊게, 토요일은 한 주 리뷰, 일요일은 심층 리포트입니다. 수치는 원문 링크에서 확인하세요.';
+fetch('../briefings.json').then(r=>r.ok?r.json():[]).then(list=>{
+  drawWeek(list);
+  const i=list.findIndex(x=>x.date===D.date&&x.kind===D.kind); if(i<0) return;
+  const link=(el,x,label)=>{if(!x)return;el.href=`../${x.kind}/${x.date}.html`;el.textContent=label;el.hidden=false};
+  link($('prev'),list[i+1],'← 이전');link($('next'),list[i-1],'다음 →');
+}).catch(()=>{});
+
+const mon=new Date(Date.UTC(Y,M-1,DD-dow)),sun=new Date(Date.UTC(Y,M-1,DD-dow+6));
+const md=t=>`${t.getUTCMonth()+1}월 ${t.getUTCDate()}일`;
+$('kick').textContent=`위클리 리뷰 · ${md(mon)}~${md(sun)}`;
+$('title').textContent=D.headline||'위클리 리뷰';
+const fl=D.flows||[];
+$('flows').innerHTML=fl.map(x=>`<article class="flow" id="${esc(x.id)}"><div class="labs">${(x.cats||[]).map(lab).join('')}</div><h3>${esc(x.title)}</h3>
+  ${(Array.isArray(x.body)?x.body:[x.body||x.summary]).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}${callouts(x)}${srcs(x.sources)}</article>`).join('');
+if(!fl.length)$('flows-sec').hidden=true;
+const order=Object.keys(CATS);
+const se=(D.sectors||[]).slice().sort((a,b)=>order.indexOf(a.cat)-order.indexOf(b.cat));
+$('sectors').innerHTML=se.map(x=>`<section class="sector" style="--c:var(--c-${esc(x.cat)})">${lab(x.cat)}<span class="st">${esc(x.status)}</span>${x.summary?`<p>${esc(x.summary)}</p>`:''}
+  ${(x.news||[]).length?`<ul>${x.news.map(n=>`<li><a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">${esc(n.title)}</a>${n.kr?'<span class="kr">국내</span>':''}${n.note?` <span>· ${esc(n.note)}</span>`:''}${n.source?` <span>(${esc(n.source)})</span>`:''}</li>`).join('')}</ul>`:''}</section>`).join('');
+if(!se.length)$('sectors-sec').hidden=true;
+const sn=D.sns||[];
+$('sns').innerHTML=sn.map(x=>`<article><h3>${esc(x.title)}${sig(x)}</h3><p>${esc(x.summary)}</p>${x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:''}${srcs(x.sources)}</article>`).join('');
+if(!sn.length)$('sns-sec').hidden=true;
+const t=D.try;
+if(t&&t.title){$('try').innerHTML=`<div class="try"><h3>${esc(t.title)}</h3><p>${esc(t.summary)}</p>${t.mine?`<div class="mine"><b>이렇게 해보기</b>${esc(t.mine)}</div>`:''}${srcs(t.sources)}</div>`}else $('try-sec').hidden=true;
+const dn=D.deep_next||[];
+$('deepnext').innerHTML=dn.map(x=>`<li><b>${esc(x.title)}</b><span>${esc(x.reason)}</span></li>`).join('');
+if(!dn.length)$('next-sec').hidden=true;
+}
+</script>
+</body>
+</html>
