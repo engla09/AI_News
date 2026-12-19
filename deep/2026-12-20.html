@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 브리핑</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* VOICE 아침에 한 분야를 제대로 읽는 시간. 평일은 포커스 1~2편 + 분야별 한 줄, 주말은 리뷰와 심층.
+   PICTURE 상단 요일 띠: 이번 주 어디쯤인지, 오늘이 어느 분야의 날인지 한눈에.
+   COLOUR 흰 바탕+먹색, 분야 8색(요일 띠·레이더·라벨에서 같은 색). TYPE IBM Plex Sans KR. LAYOUT 한 단 680px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#FFFFFF,#16181C);--ink:light-dark(#191C22,#ECEEF2);--sub:light-dark(#5D636E,#A3A9B4);
+  --line:light-dark(#E6E8EC,#2B2F36);--soft:light-dark(#F5F6F8,#1E2126);--link:light-dark(#1F4FD8,#8FAAFF);--mark:light-dark(#D98E04,#F2B33D);
+  --c-ax:light-dark(#7442C8,#B193EE);--c-agent:light-dark(#2F5BD3,#7E9DF2);--c-data:light-dark(#0F7B63,#4CC3A0);
+  --c-logistics:light-dark(#C2510E,#F2955A);--c-mfg:light-dark(#9A3412,#F07F5C);--c-model:light-dark(#4B5563,#AEB5C0);
+  --c-howto:light-dark(#B3306B,#F07BB0);--c-industry:light-dark(#7A6A2A,#C9B66A);--c-etc:light-dark(#8A8F98,#7C828C)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.72 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:20px 18px 96px}
+.daynav{display:grid;grid-template-columns:1fr auto 1fr;font-size:13px;min-height:20px}
+#next{text-align:right;grid-column:3}#prev{grid-column:1}.daynav a[href$='index.html']{grid-column:2}
+.daynav a{color:var(--sub);text-decoration:none}.daynav a:hover{color:var(--ink)}
+/* 요일 띠 */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:16px 0 22px;font-size:11.5px;line-height:1.3}
+.week a,.week span{display:block;padding:7px 4px 6px;border-top:3px solid var(--c);color:var(--sub);text-decoration:none;text-align:left}
+.week b{display:block;font-size:12.5px;color:var(--ink);font-weight:600}
+.week .on{background:var(--soft);color:var(--ink)}
+.week .on b{color:var(--c)}
+.week .past{opacity:.55}
+@media (max-width:420px){.week{font-size:10.5px}.week a,.week span{padding:6px 2px}}
+.head .kick{font-size:14px;font-weight:600;color:var(--c,var(--sub))}
+.head h1{font-size:27px;line-height:1.3;margin:4px 0 0;letter-spacing:-.02em}
+.head .meta{color:var(--sub);font-size:13.5px;margin-top:8px}
+h2.sec{font-size:13.5px;font-weight:600;color:var(--sub);margin:40px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.lab{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--c)}
+.lab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.why,.mine{margin:12px 0;padding:10px 14px;border-radius:4px;background:var(--soft);font-size:15.5px}
+.why b,.mine b{display:block;font-size:13px;margin-bottom:2px}
+.mine{box-shadow:inset 3px 0 0 var(--mark)}
+.src{font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+.memo ul{list-style:none;margin:0;padding:0}
+.memo li{display:grid;grid-template-columns:76px minmax(0,1fr);padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.memo b{font-weight:600;white-space:nowrap}
+footer{margin-top:40px;font-size:13px;color:var(--sub)}
+.sig{display:inline-block;font-size:12px;font-weight:600;color:var(--mark);border:1px solid currentColor;border-radius:10px;padding:0 8px;line-height:1.6;margin-left:8px;vertical-align:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+body{font-size:17px;line-height:1.8}
+.toc{display:grid;gap:10px;margin:8px 0 0}
+.toc a{display:block;padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--c);border-radius:4px;color:inherit;text-decoration:none}
+.toc a:hover{background:var(--soft)}
+.toc b{display:block;font-size:17px;line-height:1.45;margin-top:2px}
+.toc span.d{display:block;color:var(--sub);font-size:14.5px;line-height:1.55;margin-top:2px}
+.report{margin-top:56px;padding-top:28px;border-top:2px solid var(--ink)}
+.report>h2{font-size:25px;line-height:1.35;margin:8px 0 6px;letter-spacing:-.02em}
+.report>.dek{color:var(--sub);font-size:16.5px;margin:0 0 18px;line-height:1.6}
+.key{border:1.5px solid var(--ink);border-radius:6px;padding:12px 16px 12px 16px;margin-bottom:8px}
+.key b{display:block;font-size:13px;margin-bottom:4px}
+.key ul{margin:0;padding-left:18px}
+.key li{margin:4px 0;font-size:16px;line-height:1.6}
+.report h3{font-size:18.5px;line-height:1.45;margin:30px 0 8px}
+.report p{margin:0 0 14px}
+.report ul.pl{margin:0 0 14px;padding-left:20px}
+.report ul.pl li{margin:6px 0}
+.tl{list-style:none;margin:0 0 14px;padding:0}
+.tl li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.6}
+.tl b{font-weight:600;color:var(--sub)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 14px}
+.cmp div{background:var(--soft);border-radius:4px;padding:12px 14px;font-size:15.5px;line-height:1.65}
+.cmp b{display:block;font-size:13.5px;margin-bottom:4px}
+.apply{margin-top:26px;padding:14px 16px;background:var(--soft);border-radius:4px;box-shadow:inset 3px 0 0 var(--mark)}
+.apply b{display:block;font-size:13.5px;margin-bottom:4px}
+.apply ul{margin:0;padding-left:18px}
+.apply li{margin:6px 0;font-size:16px;line-height:1.65}
+.reading{margin-top:18px;font-size:14.5px;line-height:1.6}
+.reading b{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
+.reading ul{margin:0;padding-left:18px}
+.reading li{margin:3px 0}
+.reading span{color:var(--sub)}
+</style>
+<nav class="daynav" aria-label="다른 날"><a id="prev" hidden></a><a href="../index.html">전체 목록</a><a id="next" hidden></a></nav>
+<nav class="week" id="week" aria-label="이번 주"></nav>
+<header class="head"><div class="kick" id="kick"></div><h1 id="title"></h1><div class="meta" id="meta"></div></header>
+<nav class="toc" id="toc" aria-label="오늘의 리포트"></nav>
+<main id="reports"></main>
+<footer id="foot"></footer>
+</div>
+
+<!--
+  ===== 예약 작업은 아래 JSON만 채운다. 위의 HTML/CSS와 아래 스크립트는 절대 수정하지 않는다. =====
+  [일요일 심층 리포트] reports 정확히 2개 (전날 위클리의 deep_next 두 주제)
+  reports[]: id, cat, title, dek(한두 문장 요지), takeaways(핵심 3줄),
+    blocks: 아래 형식의 배열, 4~6개
+      {"h":"소제목","p":["문단", ...]}
+      {"h":"소제목","list":["항목", ...]}
+      {"h":"소제목","timeline":[{"when":"2025.03","text":"..."}, ...]}
+      {"h":"소제목","compare":[{"side":"관점 이름","text":"..."}, ...]}
+    권장 흐름: 무슨 일이 일어나고 있나 → 어떻게 여기까지 왔나(timeline) → 관점과 쟁점(compare) → 산업·현장에 주는 의미 → 아직 열린 질문
+    apply: 내 일에 적용하면(행동·질문 3~5개), reading: 더 읽을 것 [{name, url, note}]
+-->
+<script type="application/json" id="data">
+{
+  "date": "2026-12-20",
+  "weekday": "일",
+  "kind": "deep",
+  "read_min": 19,
+  "headline": "에이전트에게 '무엇을 맡길지'와 '무엇을 알려 줄지'를 사람이 미리 설계하는 쪽으로 무게중심이 옮겨 갔다: 위임의 경계와 컨텍스트 레이어, 두 가지를 깊게",
+  "reports": [
+    {
+      "id": "d1",
+      "cat": "agent",
+      "title": "먼저 움직이는 에이전트: 사람 확인 없이 해도 되는 일의 경계를 어떻게 설계하나",
+      "dek": "개인·업무 에이전트가 시키지 않아도 먼저 일을 집어 가기 시작했다. 이제 '승인 버튼을 몇 번 누르게 할까'보다 '어떤 종류의 일을 미리 맡겨 둘까'를 설계하는 것이 핵심이 됐다.",
+      "takeaways": [
+        "에이전트의 자율성은 성능이 오르면 저절로 커지는 것이 아니라, 일의 종류별로 정해 주는 설계값이다",
+        "사람이 매번 누르는 승인은 생각보다 약한 안전장치다. 형식적 승인이 쌓이면 실제 자율성은 정책보다 높아진다",
+        "기준은 되돌릴 수 있는지, 밖으로 나가는지, 물리·금전에 닿는지 세 가지로 충분하고, 권한이 조용히 늘어나지 않게 기한과 기록을 붙여야 한다"
+      ],
+      "blocks": [
+        {
+          "h": "무슨 일이 일어나고 있나",
+          "p": [
+            "12월 둘째 주에 '먼저 움직이는' 에이전트가 한꺼번에 일반 사용자에게 열렸다. Anthropic은 12월 10일 Claude Duet을 연구 프리뷰에서 정식 기능으로 바꿔 150여 개국 Pro·Max·Ultra·Team 요금제에 넣었다. 회사 설명으로 Duet은 연결된 메일·캘린더를 지켜보다가 시키지 않은 일을 집어 가고, 아침 브리핑을 만들고, 답장 초안을 써 두며, 사용자가 자리를 비운 동안 자기 클라우드 컴퓨터와 브라우저에서 일을 이어 간다. 이번 업데이트에서는 작업 전에 사용자에게 묻는 횟수를 약 3분의 1 줄이고, 물을 때는 추천안을 함께 내놓도록 바꿨다.",
+            "Google도 12월 14일 Gemini 앱에 무료 'Agent' 탭을 열었고, 메시지 발송이나 일정 변경처럼 민감한 동작은 대화창에서 확인을 받도록 했다. 국내에서도 네이버와 카카오가 같은 날 업무형 에이전트를 내놨다. 세 회사 모두 '평소에는 알아서, 결제·삭제·발송 같은 일은 확인'이라는 같은 구조를 택했다는 점이 눈에 띈다.",
+            "바뀐 것은 기본값이다. 예전 비서형 AI는 사람이 부를 때만 움직였고, 무엇을 할지는 매번 사람이 정했다. 먼저 움직이는 에이전트는 반대로 '하지 말아야 할 일'만 사람이 정해 두고 나머지는 알아서 한다. 그래서 질문이 '이 기능을 쓸까'에서 '어떤 일을 사람 확인 없이 해도 되는지 미리 정했나'로 바뀌었다. 외부 보도에 따르면 Duet은 Team 요금제에서 관리자가 따로 정하지 않으면 12월 17일부터 켜졌는데, 이 날짜를 두고 '그 전에 위임 범위를 정하라'는 안내 글이 여럿 나온 것도 같은 맥락이다."
+          ]
+        },
+        {
+          "h": "어떻게 여기까지 왔나",
+          "timeline": [
+            {"when": "2025.06", "text": "워싱턴대 연구진이 자율성을 '사용자가 맡는 역할'로 나눈 5단계(조작자·협업자·자문자·승인자·관찰자) 틀을 제안. 자율성은 능력의 결과가 아니라 설계 선택이라고 정리"},
+            {"when": "2026.02", "text": "Anthropic이 실제 사용 기록으로 에이전트 자율성을 측정. 경험이 쌓일수록 전체 자동 승인을 켜는 세션이 약 20%에서 40% 이상으로 늘었고, 복잡한 작업에서는 에이전트가 먼저 멈추고 묻는 횟수가 사람이 끼어드는 횟수의 두 배를 넘었다"},
+            {"when": "2026.03", "text": "Claude Code 자동 모드 공개. 사용자가 권한 요청의 93%를 그대로 승인한다는 '승인 피로'를 근거로, 사람 대신 분류 모델이 위험 동작을 걸러 내는 방식을 도입"},
+            {"when": "2026.10", "text": "Claude Duet 연구 프리뷰(미국 Pro·Max). 먼저 일을 집어 가는 업무 에이전트가 처음 일반 구독에 들어옴"},
+            {"when": "2026.12.09", "text": "Anthropic, 사내 멀티에이전트 운영에서 공유 자원 고갈·규칙 난립·중복 작업을 실측. 처방은 보상이 아니라 명시적 규칙"},
+            {"when": "2026.12.10~17", "text": "Duet 정식 포함, Gemini Agent 탭 무료 출시, 네이버·카카오 업무 에이전트 출시. Team 요금제 기본 활성화(외부 보도)"}
+          ]
+        },
+        {
+          "h": "승인 버튼은 왜 생각보다 약한가",
+          "p": [
+            "가장 쉬운 안전장치는 '중요한 동작 전에 사람에게 묻기'다. 그런데 실제 데이터는 이 장치가 기대만큼 일하지 않는다는 쪽을 가리킨다. Anthropic은 Claude Code 사용자가 권한 요청의 93%를 승인한다고 밝혔다. 거의 다 누르는 버튼은 사람의 판단이라기보다 습관에 가깝다. 금융권 에이전트 신뢰성을 다룬 2026년 10월 arXiv 연구도 같은 지점을 짚는다. 사람의 승인이 형식적이면 그 에이전트의 실제 자율성은 정책 문서에 적힌 것보다 높다는 것이다.",
+            "그렇다고 사람 대신 기계가 거르는 방식이 완벽한 것도 아니다. Anthropic은 자동 모드의 분류기가 실제로 '지나치게 앞서 나간' 위험 동작 52건 가운데 17%를 놓쳤다고 공개하면서 이를 '정직한 숫자'라고 불렀다. 놓친 경우의 대부분은 위험을 알아채고도 '앞서 사용자가 이 정도는 허락했다'고 잘못 판단한 경우였다. 앞선 허락이 어디까지를 덮는지가 가장 흐릿한 지점이라는 뜻이다. Anthropic 스스로도 중요한 인프라에서는 이 방식이 사람의 꼼꼼한 검토를 대신할 수 없다고 적었다.",
+            "그래서 최근 연구와 제품은 '매번 묻기'를 '미리 범주를 정하기'로 바꾸고 있다. Duet은 위험이 낮은 동작 범주를 한 번 허락하면 같은 종류의 단계에서는 다시 묻지 않는 상시 규칙을 쓴다. 11월 arXiv의 위임 선호 연구는 사람들이 '얼마나 자동화할까' 하나로 판단하지 않고, 실행은 맡기되 결정 권한은 남기는 식으로 여러 축을 따로 정한다고 보고했다. 개인 에이전트 연구에서도 같은 에이전트가 영역마다 다른 자율성 단계에서 움직이는 구조를 제안했다."
+          ]
+        },
+        {
+          "h": "관점과 쟁점",
+          "compare": [
+            {"side": "범주 위임론", "text": "매번 묻는 승인은 피로만 쌓고 실제 통제력은 약하다. 위험이 낮은 일의 범주를 정해 한 번에 맡기고, 사람의 주의는 정말 중요한 소수의 결정에 쓰게 해야 한다. 경험 많은 사용자가 자동 승인을 늘리면서도 필요할 때 더 자주 끼어든다는 관찰은, 감독이 사라지는 것이 아니라 방식이 바뀌는 것이라는 근거다."},
+            {"side": "신중론", "text": "상시 권한은 한 번 잘못 해석한 지시가 여러 단계에 걸쳐 그대로 이어지게 만든다. 먼저 움직이는 에이전트는 계정 접근을 늘 열어 두어야 하고, 읽는 글 속에 숨은 지시(프롬프트 인젝션)를 완전히 막는 방법도 아직 없다. Proton 같은 비판 쪽은 실수가 현실의 결과로 드러날 때까지 사용자가 모를 수 있고, 약관상 책임도 사용자에게 돌아간다고 지적한다."},
+            {"side": "조직 운영 관점", "text": "진짜 위험은 의도적으로 준 자율성보다 권한·도구가 조금씩 쌓이는 '자율성의 점진적 확대'라는 시각이다. 삼성SDS 인사이트와 국내 IT 매체들은 에이전트에게도 신원과 위임장을 주고, 최초 권한부터 최종 행동까지 한 줄로 추적할 수 있어야 한다고 본다. OWASP도 필요 이상의 권한과 확인 없는 고영향 실행을 '과도한 에이전시'라는 주요 위험으로 분류한다."}
+          ]
+        },
+        {
+          "h": "산업·현장에 주는 의미",
+          "p": [
+            "세 관점을 겹쳐 보면 실무에서 쓸 수 있는 기준이 나온다. 첫째, 되돌릴 수 있는가. 초안 작성, 사내 문서 정리, 분석처럼 버전 관리가 되는 일은 자동 실행에 가깝게 둘 수 있다. Claude Code 자동 모드가 프로젝트 안 파일 수정은 분류기를 건너뛰게 한 이유도 버전 관리로 되돌릴 수 있기 때문이다. 둘째, 밖으로 나가는가. 메일 발송, 고객사 공유, 외부 시스템 등록은 한 번 나가면 회수가 어렵다. 셋째, 물리·금전에 닿는가. 결제, 발주, 설비 명령이 여기에 든다.",
+            "제조 현장에서는 셋째 기준이 특히 무겁다. 설비 파라미터 변경이나 반송 지시처럼 라인에 직접 닿는 동작은 사무 업무의 '발송'보다 훨씬 큰 결과를 낳는다. 반대로 설비 이상 이력을 모아 요약하거나 정비 작업 지시서 초안을 쓰는 일은 먼저 움직이는 에이전트가 가장 잘할 수 있는 영역이다. 같은 에이전트라도 영역마다 다른 단계를 주는 설계가 필요한 이유다.",
+            "멀티에이전트로 가면 위임의 경계는 사람과 에이전트 사이만의 문제가 아니게 된다. Anthropic의 사내 실측에서 공유 API 한도가 하루 대부분 바닥났던 것처럼, 에이전트끼리도 공유 자원과 작업 소유권 규칙이 필요하다. 에이전트가 다른 에이전트에게 일을 넘길 때 권한이 같이 넘어가는지, 줄어드는지를 정해 두지 않으면 위임표가 한 단계 아래에서 무너진다."
+          ]
+        },
+        {
+          "h": "아직 열린 질문",
+          "list": [
+            "형식적 승인을 어떻게 알아챌 것인가. 승인율, 승인까지 걸린 시간, 승인 뒤 되돌린 비율 같은 지표로 '실제 자율성'을 재는 방법은 아직 표준이 없다",
+            "앞서 받은 허락이 어디까지를 덮는가. 분류기가 가장 많이 틀린 지점이 바로 여기였고, 사람끼리도 해석이 갈린다",
+            "에이전트가 다른 에이전트에게 일을 넘길 때 권한은 상속되는가, 좁혀지는가. 위임 체인 전체를 한 줄로 추적하는 방식은 막 표준화 논의가 시작된 단계다",
+            "개인 구독 에이전트를 업무 계정에 연결했을 때의 책임은 누구에게 있나. 약관은 대체로 사용자 책임으로 되어 있다",
+            "EU·영국에서 Duet과 Gemini Agent가 아직 열리지 않은 것처럼, 규제 지역별로 위임 기본값이 달라질 가능성"
+          ]
+        }
+      ],
+      "apply": [
+        "사내 에이전트 위임표를 '자동 실행 / 초안까지만 / 사람 승인 필수' 3단으로 만들고, 업무마다 되돌릴 수 있는지·외부로 나가는지·설비나 돈에 닿는지 세 질문으로 칸을 채워 보기",
+        "이미 쓰고 있는 승인 절차의 승인율과 평균 승인 시간을 한 달치 뽑아 보기. 90%를 넘고 몇 초 만에 눌리는 항목은 '범주 위임'으로 바꾸거나, 반대로 진짜 검토가 필요한 항목이면 승인 화면에 판단 근거를 붙이기",
+        "상시 권한에는 만료일과 담당자를 붙이는 규칙 정하기. 분기마다 '이 권한이 아직 필요한가'를 확인하는 것만으로 권한이 조용히 늘어나는 것을 상당 부분 막을 수 있다",
+        "팀 요금제 에이전트처럼 기본값이 켜지는 기능은 도입 전에 관리자 설정을 먼저 확인하는 체크 항목을 IT 정책에 넣기",
+        "AMHS 배차 규칙(구간 점유, 우선순위, 교착 해소)을 멀티에이전트 작업 배분 규칙의 초안으로 옮겨 써 보기"
+      ],
+      "reading": [
+        {"name": "Anthropic Engineering: Claude Code auto mode", "url": "https://anthropic.com/engineering/claude-code-auto-mode", "note": "승인 피로 93%, 분류기 오탐·미탐 수치와 설계 교훈을 솔직하게 공개한 글"},
+        {"name": "Anthropic Research: Measuring AI agent autonomy in practice", "url": "https://www.anthropic.com/research/measuring-agent-autonomy", "note": "실제 사용 기록으로 본 자동 승인과 개입 패턴"},
+        {"name": "Feng 외, Levels of Autonomy for AI Agents (arXiv 2506.12469)", "url": "https://arxiv.org/abs/2506.12469", "note": "사용자 역할 기준 5단계 자율성 틀. 위임표의 뼈대로 쓰기 좋다"},
+        {"name": "What to Delegate, What to Preserve (arXiv 2611.09730)", "url": "https://arxiv.org/pdf/2611.09730", "note": "사람들이 실행·관여·주도·결정권을 따로 나눠 위임한다는 선호 연구"},
+        {"name": "Agent Reliability Profiles in Financial Services (arXiv 2610.04123)", "url": "https://arxiv.org/pdf/2610.04123", "note": "형식적 승인이 실제 자율성을 높인다는 지적, 에이전트별 운영 경계 정의"},
+        {"name": "Claude 블로그: Claude Duet 정식 출시", "url": "https://claude.com/blog/claude-duet-waitlist-lifted", "note": "무엇을 알아서 하고 무엇을 묻는지의 공식 설명"},
+        {"name": "Anthropic Research: multi-agent governance", "url": "https://www.anthropic.com/research/multi-agent-governance", "note": "에이전트 집단의 공유 자원·규칙 난립 실측"},
+        {"name": "Proton: proactive AI 비판", "url": "https://proton.me/blog/proactive-ai", "note": "상시 접근·데이터 보존·책임 문제를 짚은 반대 의견"},
+        {"name": "삼성SDS 인사이트: Autonomy Creep", "url": "https://www.samsungsds.com/kr/insights/autonomy-creep-ai-agent-authority.html", "note": "권한의 점진적 확대를 막는 통제 설계(국내)"},
+        {"name": "CIO Korea: AI 에이전트의 조용한 권한 확대를 막는 방법", "url": "https://www.cio.com/article/4240756", "note": "권한 누적 관리 실무 관점(국내)"}
+      ]
+    },
+    {
+      "id": "d2",
+      "cat": "data",
+      "title": "온톨로지가 '에이전트의 컨텍스트 레이어'로: Databricks·Snowflake·Microsoft의 접근 비교와 제조 데이터에 주는 의미",
+      "dek": "BI 지표를 맞추던 시맨틱 레이어와 오래된 학문 용어였던 온톨로지가 '에이전트에게 회사를 설명하는 층'으로 합쳐지고 있다. 세 회사는 같은 말을 쓰지만 무게를 두는 곳이 다르다.",
+      "takeaways": [
+        "Databricks는 '모든 에이전트가 같이 쓰는 개방형 지도', Snowflake는 '승인된 의미와 계산의 분리', Microsoft는 '감시하고 행동하는 운영 에이전트의 바탕'에 방점을 찍었다",
+        "공통점은 사람이 인증한 지식과 기계가 추론한 지식을 나누고, 권한을 컨텍스트에 그대로 따라가게 하며, MCP로 외부 에이전트에 연다는 것",
+        "제조에서는 ISA-95·자산관리셸 같은 표준이 이미 '온톨로지의 뼈대' 역할을 할 수 있어, 처음부터 그리기보다 표준 위에 얹는 접근이 현실적이다"
+      ],
+      "blocks": [
+        {
+          "h": "무슨 일이 일어나고 있나",
+          "p": [
+            "Databricks가 12월 16일 Genie 전용이던 온톨로지를 'Unity Ontology'로 이름을 바꾸고 데이터 카탈로그인 Unity Catalog 안으로 옮겼다. 회사 설명에 따르면 이것은 Databricks 자체 에이전트만이 아니라 Claude, ChatGPT, 고객이 직접 만든 에이전트까지 MCP로 읽고 쓸 수 있는 공용 컨텍스트 레이어다. 에이전트가 보는 맥락은 호출한 사람의 카탈로그 권한을 그대로 따르고, 관리 화면인 Ontology Manager는 정식 출시됐으며, 핵심 데이터 모델과 MCP 도구는 Unity Catalog 오픈소스의 별도 브랜치로 공개됐다. 표준 형식인 RDF·OWL로 가져오기와 내보내기도 지원한다.",
+            "같은 시기 Snowflake는 엔지니어링 블로그에서 에이전트용 '비즈니스 온톨로지'를 어떻게 만들었는지 공개했다(11월). Microsoft는 Fabric IQ에 온톨로지를 넣어 데이터 에이전트와 운영 에이전트의 바탕으로 쓰게 했고, 외부 에이전트가 붙을 수 있는 온톨로지 MCP 서버를 프리뷰로 냈다. 분석 기관 Forrester는 시맨틱 레이어 플랫폼을 독립 시장으로 다루기 시작했고, 그다음 단계로 '컨텍스트 레이어'라는 범주를 예고했다.",
+            "용어부터 짧게 정리하면 이렇다. 시맨틱 레이어는 '매출', '가동률' 같은 지표를 어떤 테이블에서 어떤 식으로 계산하는지 정해 두는 층으로, 원래 BI 도구끼리 숫자를 맞추려고 만들었다. 온톨로지는 '설비', '로트', '작업 지시' 같은 개념이 무엇이고 서로 어떻게 연결되는지를 정의한 지도다. 지식 그래프는 그 지도에 실제 데이터를 채워 넣은 것이다. 에이전트가 사내 데이터를 다루기 시작하면서 이 세 가지가 '에이전트에게 회사를 설명하는 층'이라는 한 이름 아래로 모이고 있다."
+          ]
+        },
+        {
+          "h": "어떻게 여기까지 왔나",
+          "timeline": [
+            {"when": "2010년대~", "text": "Palantir가 객체·관계·행동·권한을 하나로 묶은 '온톨로지'를 운영 시스템의 중심에 둠. 기업 온톨로지라는 말이 실무 용어가 됨"},
+            {"when": "2025.11", "text": "Microsoft, Fabric IQ 공개. 온톨로지를 Power BI·운영 데이터 위의 의미 층으로 제시(프리뷰)"},
+            {"when": "2026.02", "text": "Snowflake Semantic View Autopilot 정식 출시. 기존 쿼리와 BI 자산에서 시맨틱 뷰를 자동 생성해 Cortex 에이전트에 공급"},
+            {"when": "2026.05", "text": "Snowflake 엔지니어링, 지식 그래프·용어 매핑을 쓴 '온톨로지 기반' 에이전트가 시맨틱 뷰만 쓴 에이전트가 놓치는 계층·동의어를 다룬다고 실험 공개"},
+            {"when": "2026.06", "text": "Forrester 보고서, 차세대 시맨틱 레이어를 데이터·분석·AI 에이전트를 아우르는 '제어 평면'으로 정의"},
+            {"when": "2026.11", "text": "Snowflake, 승인된 의미(비즈니스 온톨로지)와 통제된 계산(시맨틱 뷰), 넓게 추론한 맥락(Cortex Sense)을 나눈 구조 공개"},
+            {"when": "2026.12.16", "text": "Databricks Unity Ontology. 온톨로지를 카탈로그 안 공용 컨텍스트 레이어로, MCP 읽기·쓰기와 오픈소스 공개"}
+          ]
+        },
+        {
+          "h": "세 회사의 접근 비교",
+          "compare": [
+            {"side": "Databricks: 모든 에이전트가 같이 쓰는 개방형 지도", "text": "지식을 사람이 정의하고 인증한 '모델링된 지식'(지표 뷰, 도메인, 큐레이션된 에이전트)과 자산·사용 기록에서 자동으로 뽑은 '학습된 지식'으로 나누고, 같은 주제에서는 인증된 쪽을 우선한다. 에이전트가 온톨로지에 새 내용을 제안할 수는 있지만, 도메인 담당자가 검토해 게시하기 전까지는 초안으로 남는다. 강점은 개방성(MCP, RDF·OWL, 오픈소스)이고, 오픈소스 쪽 API는 아직 안정화 전이라는 단서가 붙어 있다."},
+            {"side": "Snowflake: 의미와 계산을 분리", "text": "비즈니스 온톨로지는 용어의 승인된 의미와 공식을 '적힌 그대로' 보관만 하고 실행하지 않는다. 실제 계산은 통제된 시맨틱 뷰가 맡는다. 에이전트는 둘을 함께 조회해 시맨틱 뷰가 낸 숫자가 온톨로지의 정의와 맞는지 교차 확인할 수 있다. 정의와 계산이 어긋나는 문제를 구조로 잡으려는 설계다. 다만 넓은 맥락을 맡는 Cortex Sense는 아직 프리뷰 예정 단계다."},
+            {"side": "Microsoft: 감시하고 행동하는 운영 에이전트의 바탕", "text": "Fabric IQ의 온톨로지는 데이터 에이전트의 질의뿐 아니라, 실시간 데이터를 감시하다가 이상을 찾아 통제된 행동까지 하는 운영 에이전트의 바탕으로 쓰인다. 온톨로지 개체에 자연어로 규칙과 정책을 붙일 수도 있다. Gartner는 자연어 규칙과 온톨로지의 형식 모델이 서로 모순될 수 있어 거버넌스가 필요하고, 현재는 Fabric 안 Power BI 확장에 최적화돼 있다고 평가했다."},
+            {"side": "참고: Palantir", "text": "온톨로지에 객체·관계뿐 아니라 '행동(action)'과 권한을 함께 정의하고 모델을 객체와 행동에 직접 묶는다. 위 세 회사가 주로 '에이전트가 알아야 할 것'을 다룬다면, Palantir는 처음부터 '온톨로지를 통해 무엇을 바꿀 수 있나'까지 다뤄 왔다. Databricks와는 경쟁하면서도 서로 데이터를 복사 없이 주고받는 연동을 넓히고 있다."}
+          ]
+        },
+        {
+          "h": "반대 의견: 이름만 바뀐 것 아닌가",
+          "p": [
+            "회의적인 시각도 분명히 있다. LinkedIn의 일부 실무자들은 벤더들이 기존 온톨로지에 '컨텍스트 레이어'라는 새 이름만 붙이고 거버넌스는 더하지 않는다고 비판한다. 이 개념들을 뒤섞는 것이 에이전트가 자신 있게 틀린 답을 내는 이유라는 주장이다. 이 분야 해설 글 대부분이 Atlan, Alation, dbt 같은 관련 벤더에서 나온다는 점도 감안해야 한다.",
+            "Alation 쪽 글은 '무엇을 고를까'가 아니라 '지금 어디가 막혔나'를 물으라고 권한다. 팀마다 같은 지표의 숫자가 다르면 시맨틱 레이어가 비어 있는 것이고, 에이전트가 개념 사이의 관계를 모르면 온톨로지가 비어 있는 것이며, 관계를 여러 단계 따라가야 하면 지식 그래프가 필요하다는 정리다. Atlan이 인용한 dbt Labs의 작은 실험에서는 시맨틱 레이어가 범위 안 질문은 모두 맞혔지만, 지원하는 연결 단계를 넘는 질문은 하나도 못 맞혔다. 규모가 작은 벤더 실험이라 그대로 일반화할 수는 없지만, 시맨틱 레이어만으로는 관계를 따라가는 질문에 약하다는 점은 보여 준다.",
+            "정리하면 '셋 중 하나로 다 된다'는 주장도, '이름만 바뀌었다'는 주장도 극단이다. 숫자를 맞추는 일, 개념 관계를 정의하는 일, 관계를 따라가는 일은 서로 다른 문제이고, 벤더들이 한 제품 안에 묶어 파는 것과 별개로 각 기능이 제대로 작동하는지는 따로 확인해야 한다."
+          ]
+        },
+        {
+          "h": "산업·현장에 주는 의미",
+          "p": [
+            "제조 데이터는 이 논의에서 유리한 위치에 있다. 공장 계층과 설비·작업 개념을 정의한 ISA-95, 설비의 디지털 명세를 표준화한 자산관리셸(AAS) 같은 표준이 이미 온톨로지의 뼈대 역할을 할 수 있기 때문이다. 2026년 연구들도 이 방향이다. AAS 모델에서 지식 그래프를 만들고 LLM이 온톨로지 범위 안에서만 질의를 만들게 해, 공구 파손 뒤 대체 공구를 찾는 의사결정을 지원한 사례가 나왔다. 5월 arXiv 예비 연구에서는 ISA-95 계층과 ISO 14224 자산 분류를 붙인 그래프에서, 정해진 질의 처리기가 99%를 맞힌 반면 LLM이 직접 그래프 질의를 짠 경우는 82~83%였다. 아직 재현되지 않은 단일 연구들이지만, 'LLM에게 날것의 데이터를 추론시키기보다 정해진 구조 안에서 질의만 만들게 하라'는 방향은 일관된다.",
+            "실무적으로는 세 가지가 중요해진다. 첫째, 누가 인증했는지다. 세 회사 모두 사람이 인증한 지식과 자동 추론한 지식을 나누는데, 공장에서는 공정 엔지니어가 인증한 정의(예: 가동률 계산식, 불량 코드 체계)가 이 '인증된 지식'이 된다. 둘째, 권한의 상속이다. 컨텍스트가 카탈로그 권한을 그대로 따르면, 레시피·도면처럼 반출 통제가 필요한 데이터를 에이전트 층에서 따로 막을 필요가 줄어든다. 셋째, 플랫폼 중립성이다. MCP와 RDF·OWL 내보내기가 되면 특정 데이터 플랫폼에 온톨로지를 가두지 않고 옮길 수 있다."
+          ]
+        },
+        {
+          "h": "아직 열린 질문",
+          "list": [
+            "에이전트가 제안한 온톨로지 수정을 누가, 얼마나 빨리 검토할 것인가. 검토가 밀리면 학습된 지식만 쌓이고 인증된 지식은 낡는다",
+            "여러 플랫폼에 온톨로지가 흩어질 때 무엇을 원본으로 삼나. 오픈 형식 지원 범위는 벤더 발표와 문서가 아직 엇갈린다",
+            "자연어로 붙인 규칙과 형식 모델이 충돌하면 어느 쪽이 이기나",
+            "온톨로지에 '행동'까지 넣을 것인가. 설비 명령 같은 행동을 온톨로지로 노출하면 앞의 위임 설계 문제와 바로 만난다",
+            "Forrester의 컨텍스트 레이어 지형 보고서와 2027년 1분기 평가가 시장 범주를 어떻게 나눌지"
+          ]
+        }
+      ],
+      "apply": [
+        "사내 데이터 문제를 '숫자가 안 맞는다 / 개념 관계를 모른다 / 여러 단계를 따라가야 한다' 세 칸으로 분류해 보고, 어디가 가장 막혔는지부터 정하기",
+        "ISA-95 계층(공장-영역-라인-설비)과 AAS 명세를 사내 온톨로지 1차 뼈대로 쓰고, 그 위에 회사 고유 개념(로트, 반송 구간, 불량 코드)만 얹는 범위를 정의하기",
+        "가동률·OEE·반송 대기 시간처럼 자주 묻는 지표 5개를 골라 '공정 엔지니어가 인증한 정의'로 문서화하고, 에이전트 응답이 이 정의를 근거로 쓰는지 확인하는 테스트 질문 세트 만들기",
+        "현재 데이터 플랫폼이 무엇이든 온톨로지를 RDF·OWL로 내보낼 수 있는지, MCP로 외부 에이전트에 열 수 있는지를 평가 항목에 넣기",
+        "에이전트가 온톨로지에 제안한 수정을 검토할 담당자와 처리 기한(예: 주 1회)을 미리 정하기"
+      ],
+      "reading": [
+        {"name": "Databricks: Introducing Unity Ontology", "url": "https://databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai", "note": "모델링된 지식과 학습된 지식, MCP 읽기·쓰기, 오픈소스 범위"},
+        {"name": "Databricks 문서: Unity Ontology", "url": "https://docs.databricks.com/unity-ontology/", "note": "기능 제한과 권한 동작 확인용"},
+        {"name": "Snowflake Engineering: Meaning Before Metrics", "url": "https://www.snowflake.com/en/blog/engineering/business-ontology-context/", "note": "의미(온톨로지)와 계산(시맨틱 뷰)을 나눈 설계"},
+        {"name": "Snowflake Engineering: Ontology-grounded Reasoning with Cortex Agents", "url": "https://www.snowflake.com/en/blog/engineering/ontology-grounded-cortex-agents/", "note": "시맨틱 레이어만으로 놓치는 계층·동의어 실험"},
+        {"name": "Microsoft Learn: Fabric IQ 개요", "url": "https://learn.microsoft.com/en-us/fabric/iq/overview", "note": "운영 에이전트와 온톨로지 결합 방식"},
+        {"name": "Microsoft Learn: Fabric IQ Ontology MCP", "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-fabric-iq-ontology", "note": "외부 에이전트 연결 방법(프리뷰)"},
+        {"name": "Gartner First Take: Microsoft Fabric IQ", "url": "https://www.gartner.com/en/insights/gartner-first-takes/microsoft-fabric-iq", "note": "성숙도와 거버넌스 주의점"},
+        {"name": "Forrester: The Next Evolution Of AI Will Rely On Context Layers", "url": "https://www.forrester.com/blogs/the-next-evolution-of-ai-will-rely-on-context-layers/", "note": "시맨틱 레이어 다음 범주로서의 컨텍스트 레이어"},
+        {"name": "Alation: Knowledge graph vs data catalog for AI agents", "url": "https://www.alation.com/blog/knowledge-graph-vs-data-catalog-ai-agents/", "note": "'어디가 막혔나'로 고르는 진단 틀"},
+        {"name": "Atlan: Ontology vs Semantic Layer", "url": "https://atlan.com/know/ontology-vs-semantic-layer/", "note": "dbt 소규모 실험 인용, 벤더 관점임을 감안"},
+        {"name": "arXiv 2605.26874: 산업 그래프에서 LLM을 질의 생성기로", "url": "https://arxiv.org/html/2605.26874", "note": "ISA-95·ISO 14224 기반 그래프, 정해진 처리기 99% 대 LLM 질의 82~83%"}
+      ]
+    }
+  ]
+}
+</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
+const $=id=>document.getElementById(id);
+const CATS={ax:'AX·일하는 방식',agent:'에이전트',data:'데이터×에이전트',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스',howto:'잘 쓰는 법',industry:'AI 업계',etc:'기타'};
+const ROTA=[['월','ax','AX'],['화','agent','에이전트·데이터'],['수','logistics','물류·교통'],['목','mfg','제조'],['금','model','모델·활용'],['토','etc','리뷰'],['일','etc','심층']];
+const FOCUS={ax:'AX·일하는 방식',agent:'에이전트·데이터',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스·잘 쓰는 법'};
+const KIND={daily:'데일리',weekly:'위클리 리뷰',deep:'심층 리포트'};
+const lab=c=>`<span class="lab" style="--c:var(--c-${esc(c)})">${esc(CATS[c]||c)}</span>`;
+const sig=x=>x.signal?`<span class="sig">${esc(x.signal)}</span>`:'';
+const srcs=a=>(a||[]).length?`<div class="src">${a.map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}</div>`:'';
+const callouts=x=>(x.why?`<div class="why"><b>왜 중요한가</b>${esc(x.why)}</div>`:'')+(x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:'');
+const [Y,M,DD]=(D.date||'2026-01-01').split('-').map(Number);
+const dt=new Date(Date.UTC(Y,M-1,DD)); const dow=(dt.getUTCDay()+6)%7; // 월=0
+const weekDates=ROTA.map((_,i)=>{const t=new Date(dt);t.setUTCDate(DD-dow+i);return t.toISOString().slice(0,10)});
+function drawWeek(list){
+  const have=Object.fromEntries((list||[]).map(x=>[x.date,x]));
+  $('week').innerHTML=ROTA.map(([w,c,l],i)=>{
+    const d=weekDates[i],x=have[d],on=i===dow,col=c==='etc'?'var(--ink)':`var(--c-${c})`;
+    const inner=`${w} ${+d.slice(8)}<b>${l}</b>`;
+    const cls=on?'on':'';
+    return x&&!on?`<a class="${cls}" style="--c:${col}" href="../${x.kind}/${x.date}.html">${inner}</a>`:`<span class="${cls}" style="--c:${col}"${on?' aria-current="page"':''}>${inner}</span>`}).join('');
+}
+drawWeek([]);
+document.title=`AI ${KIND[D.kind]||''} · ${D.date}`;
+$('meta').textContent=`${M}월 ${DD}일 ${D.weekday||ROTA[dow][0]}요일 · 약 ${D.read_min||5}분 읽기`+(D.sample?' · 예시 데이터':'');
+const memo=D.memo||[];
+if($('memo')){$('memo').innerHTML=memo.map(x=>`<li><b>${esc(x.when)}</b><span>${esc(x.text)}</span></li>`).join('');if(!memo.length)$('memo-sec').hidden=true}
+$('foot').textContent='매일 새벽 Claude가 정리합니다. 평일은 요일마다 한 분야를 깊게, 토요일은 한 주 리뷰, 일요일은 심층 리포트입니다. 수치는 원문 링크에서 확인하세요.';
+fetch('../briefings.json').then(r=>r.ok?r.json():[]).then(list=>{
+  drawWeek(list);
+  const i=list.findIndex(x=>x.date===D.date&&x.kind===D.kind); if(i<0) return;
+  const link=(el,x,label)=>{if(!x)return;el.href=`../${x.kind}/${x.date}.html`;el.textContent=label;el.hidden=false};
+  link($('prev'),list[i+1],'← 이전');link($('next'),list[i-1],'다음 →');
+}).catch(()=>{});
+
+$('kick').textContent='일요일 심층 리포트';
+$('title').textContent=D.headline||'심층 리포트';
+const R=D.reports||[];
+$('toc').innerHTML=R.map(x=>`<a href="#${esc(x.id)}" style="--c:var(--c-${esc(x.cat)})">${lab(x.cat)}<b>${esc(x.title)}</b><span class="d">${esc(x.dek||'')}</span></a>`).join('');
+const blk=b=>`<h3>${esc(b.h)}</h3>`+
+  (b.p?b.p.map(p=>`<p>${esc(p)}</p>`).join(''):'')+
+  (b.list?`<ul class="pl">${b.list.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'')+
+  (b.timeline?`<ul class="tl">${b.timeline.map(t=>`<li><b>${esc(t.when)}</b><span>${esc(t.text)}</span></li>`).join('')}</ul>`:'')+
+  (b.compare?`<div class="cmp">${b.compare.map(c=>`<div><b>${esc(c.side)}</b>${esc(c.text)}</div>`).join('')}</div>`:'');
+$('reports').innerHTML=R.map(x=>`<article class="report" id="${esc(x.id)}">${lab(x.cat)}<h2>${esc(x.title)}</h2>${x.dek?`<p class="dek">${esc(x.dek)}</p>`:''}
+  ${(x.takeaways||[]).length?`<div class="key"><b>핵심만 먼저</b><ul>${x.takeaways.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
+  ${(x.blocks||[]).map(blk).join('')}
+  ${(x.apply||[]).length?`<div class="apply"><b>내 일에 적용하면</b><ul>${x.apply.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}
+  ${(x.reading||[]).length?`<div class="reading"><b>더 읽을 것</b><ul>${x.reading.map(r=>`<li><a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${esc(r.name)}</a>${r.note?` <span>· ${esc(r.note)}</span>`:''}</li>`).join('')}</ul></div>`:''}
+</article>`).join('');
+}
+</script>
+<style>html{scroll-padding-top:16px}</style>
+</body>
+</html>
