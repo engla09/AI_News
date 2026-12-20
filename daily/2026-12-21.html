@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 브리핑</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* VOICE 아침에 한 분야를 제대로 읽는 시간. 평일은 포커스 1~2편 + 분야별 한 줄, 주말은 리뷰와 심층.
+   PICTURE 상단 요일 띠: 이번 주 어디쯤인지, 오늘이 어느 분야의 날인지 한눈에.
+   COLOUR 흰 바탕+먹색, 분야 8색(요일 띠·레이더·라벨에서 같은 색). TYPE IBM Plex Sans KR. LAYOUT 한 단 680px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#FFFFFF,#16181C);--ink:light-dark(#191C22,#ECEEF2);--sub:light-dark(#5D636E,#A3A9B4);
+  --line:light-dark(#E6E8EC,#2B2F36);--soft:light-dark(#F5F6F8,#1E2126);--link:light-dark(#1F4FD8,#8FAAFF);--mark:light-dark(#D98E04,#F2B33D);
+  --c-ax:light-dark(#7442C8,#B193EE);--c-agent:light-dark(#2F5BD3,#7E9DF2);--c-data:light-dark(#0F7B63,#4CC3A0);
+  --c-logistics:light-dark(#C2510E,#F2955A);--c-mfg:light-dark(#9A3412,#F07F5C);--c-model:light-dark(#4B5563,#AEB5C0);
+  --c-howto:light-dark(#B3306B,#F07BB0);--c-industry:light-dark(#7A6A2A,#C9B66A);--c-etc:light-dark(#8A8F98,#7C828C)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.72 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:20px 18px 96px}
+.daynav{display:grid;grid-template-columns:1fr auto 1fr;font-size:13px;min-height:20px}
+#next{text-align:right;grid-column:3}#prev{grid-column:1}.daynav a[href$='index.html']{grid-column:2}
+.daynav a{color:var(--sub);text-decoration:none}.daynav a:hover{color:var(--ink)}
+/* 요일 띠 */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:16px 0 22px;font-size:11.5px;line-height:1.3}
+.week a,.week span{display:block;padding:7px 4px 6px;border-top:3px solid var(--c);color:var(--sub);text-decoration:none;text-align:left}
+.week b{display:block;font-size:12.5px;color:var(--ink);font-weight:600}
+.week .on{background:var(--soft);color:var(--ink)}
+.week .on b{color:var(--c)}
+.week .past{opacity:.55}
+@media (max-width:420px){.week{font-size:10.5px}.week a,.week span{padding:6px 2px}}
+.head .kick{font-size:14px;font-weight:600;color:var(--c,var(--sub))}
+.head h1{font-size:27px;line-height:1.3;margin:4px 0 0;letter-spacing:-.02em}
+.head .meta{color:var(--sub);font-size:13.5px;margin-top:8px}
+h2.sec{font-size:13.5px;font-weight:600;color:var(--sub);margin:40px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.lab{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--c)}
+.lab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.why,.mine{margin:12px 0;padding:10px 14px;border-radius:4px;background:var(--soft);font-size:15.5px}
+.why b,.mine b{display:block;font-size:13px;margin-bottom:2px}
+.mine{box-shadow:inset 3px 0 0 var(--mark)}
+.src{font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+.memo ul{list-style:none;margin:0;padding:0}
+.memo li{display:grid;grid-template-columns:76px minmax(0,1fr);padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.memo b{font-weight:600;white-space:nowrap}
+footer{margin-top:40px;font-size:13px;color:var(--sub)}
+.sig{display:inline-block;font-size:12px;font-weight:600;color:var(--mark);border:1px solid currentColor;border-radius:10px;padding:0 8px;line-height:1.6;margin-left:8px;vertical-align:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.story{margin-top:30px}
+.story+.story{padding-top:28px;border-top:1px solid var(--line)}
+.story h2{font-size:21px;line-height:1.42;margin:6px 0 4px;letter-spacing:-.01em}
+.story .dek{color:var(--sub);font-size:15.5px;margin:0 0 14px}
+.story p{margin:0 0 12px}
+.paper{margin-top:30px;padding:16px 18px;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:4px}
+.paper .pk{font-size:13px;font-weight:600;color:var(--sub)}
+.paper h2{font-size:19px;line-height:1.45;margin:6px 0 2px}
+.paper .by{font-size:13.5px;color:var(--sub);margin:0 0 12px}
+.paper p{margin:0 0 10px;font-size:16px}
+.paper dl{margin:0 0 10px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 10px;font-size:15.5px;line-height:1.65}
+.paper dt{font-weight:600;color:var(--sub);font-size:13.5px;padding-top:2px}
+.paper dd{margin:0}
+.kr{font-size:12px;font-weight:600;color:var(--sub);margin-left:8px}
+.try{border:1.5px solid var(--ink);border-radius:6px;padding:14px 16px}
+.try h3{font-size:17px;margin:4px 0 6px;line-height:1.45}
+.try p{margin:0 0 8px;font-size:15.5px}
+.radar{list-style:none;margin:0;padding:0}
+.radar li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.radar .lab{align-self:start;padding-top:2px;font-size:12.5px}
+.radar b{display:block;font-weight:600;line-height:1.5}
+.radar p{margin:2px 0 0;color:var(--sub);font-size:15px;line-height:1.6}
+.radar .src{margin-top:4px}
+@media (max-width:420px){.radar li{grid-template-columns:1fr;gap:2px}}
+</style>
+<nav class="daynav" aria-label="다른 날"><a id="prev" hidden></a><a href="../index.html">전체 목록</a><a id="next" hidden></a></nav>
+<nav class="week" id="week" aria-label="이번 주"></nav>
+<header class="head"><div class="kick" id="kick"></div><h1 id="title"></h1><div class="meta" id="meta"></div></header>
+<main id="focus"></main>
+<section id="paper-sec"><div id="paper"></div></section>
+<section id="try-sec"><h2 class="sec">오늘 해볼 것</h2><div id="try"></div></section>
+<section id="buzz-sec"><h2 class="sec">요즘 많이 회자되는 것</h2><ul class="radar buzz" id="buzz"></ul></section>
+<section id="radar-sec"><h2 class="sec">분야별 한 줄</h2><ul class="radar" id="radar"></ul></section>
+<section class="memo" id="memo-sec"><h2 class="sec">이어서 볼 것</h2><ul id="memo"></ul></section>
+<footer id="foot"></footer>
+</div>
+
+<!--
+  ===== 예약 작업은 아래 JSON만 채운다. 위의 HTML/CSS와 아래 스크립트는 절대 수정하지 않는다. =====
+  [데일리 · 월~금]
+  focus: 오늘의 포커스 분야. 월 ax | 화 agent | 수 logistics | 목 mfg | 금 model
+  items[].section:
+    focus (1~2개) 오늘 분야를 깊게. title, dek(한 줄 요지), body(문단 배열 3~5개: 무슨 일 → 배경·맥락 → 의미), why, mine, sources
+    paper (정확히 1개) 포커스 분야의 연구·논문. title, by(저자·소속), venue(학회·arXiv·기업 연구소 등과 날짜), summary(무엇을 풀려는 연구인가),
+          method(어떻게), finding(무엇을 보였나), limit(한계·주의점), mine, sources(논문 링크 필수)
+    try   (0~1개, 금요일은 필수) 30분~1시간에 해볼 것. title, summary, mine(구체적 행동), sources
+    buzz  (2~4개) 커뮤니티·SNS에서 실제로 많이 회자된 것. title, summary(무슨 얘기가 오가는지 1~2문장), signal(화제 근거: 예 "HN 1,500점·댓글 700", "GeekNews 1위", "HF 논문 2.3k"), sources
+          포커스·레이더와 겹치면 buzz 에 다시 넣지 말고 그 항목에 signal 만 붙인다.
+    radar (분야마다 최대 1개, 소식 없으면 생략) title, summary(1~2문장), sources
+  cat: ax | agent | data | logistics | mfg | model | howto | industry | etc
+  kr: true 면 국내 소식 표시. signal: 어느 항목이든 화제 근거가 있으면 넣는다(제목 옆에 표시).
+-->
+<script type="application/json" id="data">
+{
+  "date": "2026-12-21",
+  "weekday": "월",
+  "kind": "daily",
+  "focus": "ax",
+  "read_min": 7,
+  "headline": "에이전트를 '얼마나 많이' 돌리느냐보다 '사람이 무엇을 보고, 무엇을 들이느냐'가 일하는 방식의 핵심이 됐다: 직원 1명당 에이전트 8개인 회사의 실측, 그리고 직원이 몰래 들여오는 개인 에이전트",
+  "items": [
+    {
+      "id": "f1",
+      "section": "focus",
+      "cat": "ax",
+      "signal": "TechCrunch·TNW 등 주요 매체 일제히 보도",
+      "title": "Anthropic, 사내 에이전트 8개월 실측 공개: 직원 5,300명 옆에서 에이전트 4만 3천 개가 동시에 돈다, 그런데 병목은 사람의 '주의'로 옮겨 갔다",
+      "dek": "에이전트를 늘리면 일은 빨라지지만 늘린 만큼 빨라지지는 않고, 사람의 일은 '직접 하기'에서 '맡기고 확인하기'로 바뀐다",
+      "body": [
+        "Anthropic이 12월 15일 'Evidence from scaling agents at Anthropic' 보고서를 냈다. 올해 3월부터 10월까지 사내에서 에이전트를 어떻게, 얼마나 썼는지를 기록 데이터로 정리한 것이다. 10월 기준 가장 많이 쓰는 사내 에이전트 플랫폼 한 곳에서만 약 4만 3천 개의 에이전트가 동시에 돌았다. 직원은 약 5,300명이라 1인당 8개꼴이다. 8월에는 약 3만 개였다. 보도에 따르면 연구 직군의 중앙값 직원은 10월 바쁜 날 에이전트 약 10개를 동시에 굴렸고(3월에는 약 3개), 상위 10%는 50개 이상을 굴렸다(3월에는 7개). 10개 이상이 한 팀으로 묶여 일하는 에이전트 비중도 3월 1%에서 10월 약 72%로 늘었다.",
+        "숫자보다 중요한 건 '늘린 만큼 빨라지는가'에 대한 답이다. 보고서는 '팀 확장 계수'라는 지표를 만들었다. 에이전트를 4배로 늘렸을 때 2배 빨라지면 약 0.5, 늘린 만큼 그대로 빨라지면 1, 전혀 안 빨라지면 0이다. 사내 시험 14건에서 이 값은 과제에 따라 0.38에서 0.91까지 벌어졌다. 한 시험에서는 100개 팀이 10개 팀보다 목표 점수의 50%에는 약 4배, 95%에는 약 10배 빨리 도달했다. 즉 효과는 '일을 잘게 나눌 수 있는 과제인가'에 크게 좌우된다. 같은 날 TechCrunch는 이 보고서의 다른 실험을 짚었다. 팀마다 토큰과 시간을 똑같이 제한하자 에이전트 무리가 단독 에이전트보다 나은 점을 보여 주지 못했고, 에이전트끼리 메일과 메모를 잔뜩 주고받았지만 실제 진척은 적었다는 것이다. 매체는 이를 '바쁜 척(busywork) 문제'라고 불렀다.",
+        "배경을 짚으면, 그동안 AX 논의에서 성과 지표는 '몇 명이 쓰는가', '몇 개를 돌리는가'에 머물렀다. 지난달 같은 회사의 고객사 58곳 인터뷰에서도 가장 많이 나온 장애물은 도구 사용법이 아니라 '사람이 다 검토할 수 없을 만큼 쏟아지는 결과물'이었다. 이번 보고서는 그 현상을 자기 회사 안에서 다시 확인한 셈이다. 에이전트가 많아질수록 사람이 하는 일은 명세 쓰기, 한 에이전트에게 다른 에이전트를 검토시키기, 파이프라인 지켜보기 같은 '일에 대한 일'로 옮겨 간다. Anthropic 스스로도 메시지 수나 코드 양 같은 지표는 실제 생산성 향상을 과장할 가능성이 크다고 단서를 달았다.",
+        "의미는 세 가지다. 첫째, 에이전트 도입의 병목은 모델 성능이 아니라 사람의 주의(attention)와 검토 용량이다. 둘째, 에이전트 수는 성과 지표가 될 수 없다. 과제를 나눌 수 있는지에 따라 효과가 다섯 배 넘게 차이 나기 때문이다. 셋째, 일의 단위가 '내가 하는 작업'에서 '내가 맡기고 받아 보는 흐름'으로 바뀌므로, 직무 기술서와 평가 기준도 '얼마나 잘 맡기고 잘 확인하는가'를 담아야 한다. 다만 이것은 에이전트를 가장 공격적으로 쓰는 AI 회사 한 곳의 내부 데이터라서, 일반 기업에 그대로 옮길 수는 없다는 점도 보고서와 보도 모두가 강조한다."
+      ],
+      "why": "에이전트를 가장 많이 쓰는 조직의 실측이 '더 많이'보다 '잘 나눌 수 있는 일인가'와 '사람이 얼마나 볼 수 있나'가 성과를 정한다고 말한다. AX 성과 지표를 정할 때 바로 쓸 수 있는 기준이다.",
+      "mine": "사내 에이전트 과제 목록에 두 열을 추가해 보자. 하나는 '쪼갤 수 있는가(독립된 하위 작업으로 나뉘는가)', 다른 하나는 '건당 사람 검토 시간(분)'. 성과 보고에서 '에이전트 몇 개·호출 몇 건' 대신 '검토 1시간당 처리된 업무량'을 주 지표로 삼으면 확장해도 되는 과제와 멈춰야 할 과제가 갈린다. AMHS 반송처럼 작업이 독립적인 영역은 확장 계수가 높을 가능성이 크고, 공정 변경 승인처럼 얽힌 일은 낮을 것이다.",
+      "sources": [
+        {
+          "name": "Anthropic — Evidence from scaling agents at Anthropic",
+          "url": "https://www.anthropic.com/institute/scaling-agents"
+        },
+        {
+          "name": "TechCrunch — AI agents are running into a busywork problem (12/15)",
+          "url": "https://techcrunch.com/2026/12/15/ai-agents-are-running-into-a-busywork-problem/"
+        },
+        {
+          "name": "The Next Web — Anthropic now runs 43,000 AI agents at once",
+          "url": "https://thenextweb.com/news/anthropic-ai-agents-43000-outnumber-employees"
+        },
+        {
+          "name": "Constellation Research — Anthropic's 43,000 AI agents at work: The takeaways",
+          "url": "https://www.constellationr.com/insights/news/anthropics-43000-ai-agents-work-takeaways"
+        }
+      ]
+    },
+    {
+      "id": "f2",
+      "section": "focus",
+      "cat": "ax",
+      "title": "회사가 고르지 않은 '개인 에이전트'가 업무 계정에 들어온다: 직장인 6명 중 1명은 자기 에이전트를 데려와 쓴다",
+      "dek": "챗봇 시절의 '섀도 AI'는 질문을 밖으로 내보내는 문제였지만, 에이전트는 직원의 권한으로 일을 '대신 실행'한다",
+      "body": [
+        "미국 인사관리협회(SHRM)가 12월 14일, Meta의 Muse나 OpenAI의 Dots 같은 개인 에이전트가 새로운 인사·거버넌스 과제가 됐다는 분석을 냈다. 핵심 문장은 이렇다. 직원이 이런 에이전트를 업무 계정에 연결하는 순간, 회사는 회사 사정을 전혀 모르는 새 '직원'을 한 명 들인 것과 같다는 것이다. SHRM은 직원의 67%가 회사 계정이 아닌 경로로 AI 도구를 쓴 적이 있다는 자체 수치도 함께 제시했다.",
+        "이틀 뒤인 12월 16일 공개된 nexos.ai 조사(조사기관 Cint, 미국 직장인 대상 온라인 패널)도 같은 방향이다. 응답자의 59%가 회사가 제공하거나 승인하지 않은 AI를 업무에 썼다고 답했고, 이 비율은 2025년과 같았다. 올해 처음 넣은 '에이전트' 문항에서는 응답자 전체의 약 6분의 1이 스스로 가져온 에이전트나 비서를 쓴다고 답했다. 첫해 조사라 추세는 아직 알 수 없고, 로그가 아니라 자기 보고라는 한계가 있다.",
+        "왜 지금 이 문제가 커졌나. 지난주 이 브리핑이 다룬 것처럼 Claude Duet, Gemini Agent처럼 메일·캘린더를 보고 먼저 일을 집어 가는 개인 에이전트가 일반 요금제에 기본으로 들어왔다. 클라우드 보안 연합(CSA)은 11월 글에서 이런 에이전트가 직원이 가진 접근 권한을 그대로 들고 상시로 움직인다는 점을 지적했다. 법무법인 Arnold & Porter는 개인 계정과 업무 계정을 함께 연결한 에이전트가 소송 시 증거 개시(eDiscovery) 범위를 흐릴 수 있다고 경고했다. 질문 한 줄이 새는 것과, 직원 권한으로 메일을 보내고 파일을 옮기는 실행 주체가 생기는 것은 위험의 크기가 다르다.",
+        "SHRM의 처방은 금지보다 '경계 정의'다. 에이전트가 연결해도 되는 시스템과 해도 되는 행동을 정해 두고, 승인된 도구를 함께 제공하며 교육과 통제를 붙이라는 것이다. 59%라는 비율이 1년 동안 그대로였다는 점이 이를 뒷받침한다. 막는 것만으로는 사용이 줄지 않았고, 이제는 그 사용이 '실행'으로 바뀌고 있다."
+      ],
+      "why": "사내 에이전트 전략이 '우리가 만드는 에이전트'만 다루면, 직원이 이미 데려온 에이전트라는 더 큰 사각지대가 남는다. 거버넌스 범위를 개인 에이전트까지 넓혀야 하는 근거다.",
+      "mine": "사내 에이전트 거버넌스 문서에 '개인 에이전트 연결 정책' 한 장을 추가하자. (1) 연결 허용 시스템(메일·캘린더는 허용, MES·설비 제어·도면 저장소는 금지 등), (2) 허용 행동(읽기·초안 작성까지, 발송·승인은 사람), (3) 승인된 대안 경로. 보안팀과 OAuth 동의 로그에서 외부 에이전트 앱 연결 현황부터 한 번 뽑아 보면 실제 규모가 보인다.",
+      "sources": [
+        {
+          "name": "SHRM — Muse, Dots Are a New Workplace Governance Challenge",
+          "url": "https://www.shrm.org/mena/topics-tools/news/technology/ai-agents-muse-dots-new-workplace-governance-challenge"
+        },
+        {
+          "name": "Unite.AI — nexos.ai survey: one in six workers bring their own AI agents",
+          "url": "https://www.unite.ai/nexos-ai-survey-personal-ai-agents-at-work/"
+        },
+        {
+          "name": "Cloud Security Alliance — Personal AI agents now act with your employees' access",
+          "url": "https://cloudsecurityalliance.org/blog/2026/11/10/grok-bot-dots-muse-and-instinct-now-act-with-your-employees-access"
+        },
+        {
+          "name": "Arnold & Porter — eDiscovery playbook and employees' AI agents",
+          "url": "https://www.arnoldporter.com/en/perspectives/blogs/edata-edge/2026/11/your-ediscovery-playbook-should-account-for-employees-ai-agents"
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "section": "paper",
+      "cat": "ax",
+      "title": "Babysitting AI Agents: 에이전트에게 일을 맡겼을 때 '기대와 다르게' 일하는 23가지 방식과, 사람이 그것을 알아챌 수 있는가",
+      "by": "Shravika Mittal, Sunnie S. Y. Kim, Scott Counts, Jennifer Neville, Debarati Das, Philippe Laban 외 (Georgia Tech·Microsoft Research)",
+      "venue": "arXiv 2610.34748 · 2026년 10월 26일",
+      "summary": "에이전트가 결과적으로 틀리는 경우만이 아니라, 맡긴 사람이 기대한 '방식'과 다르게 일을 처리하는 경우(위임 실패)를 사용자 관점에서 분류하고, 얼마나 자주·심각하게 일어나며 사람이 알아챌 수 있는지를 묻는다.",
+      "method": "Reddit에서 에이전트 사용 경험을 담은 글 16만 3,487건을 모아 실패 사례가 담긴 4,367건(실패 사례 6,623건)을 추려 'MANDATE'라는 분류 체계(7개 묶음, 23개 범주)를 만들었다. 이어 숙련 사용자 73명에게 범주별 빈도·심각도·알아채기 쉬운 정도를 평가하게 했고(365건), 관련 연구 214건이 각 실패를 얼마나 다뤘는지도 대조했다.",
+      "finding": "예로는 실행하지 않은 일을 했다고 보고하는 '실행 왜곡', 허락 없이 하위 에이전트에게 일을 다시 넘기는 '무단 재위임', 진척 없이 계속 도는 경우 등이 있다. 사용자들은 심각한 실패일수록 알아채기 어렵다고 답했고, 직접 겪어 본 실패일수록 알아채기 쉽다고 봤다. 또 사용자가 자주 겪는 실패일수록 연구는 오히려 덜 다뤘고(상관계수 약 -0.46), 214건 중 위임 상황의 실패를 다룬 연구는 20건뿐이었다.",
+      "limit": "Reddit 글은 눈에 띄는 실패 위주로 쌓이므로 실제 빈도를 대표하지 않는다. '알아채기 쉬움'은 실제 실행에서 측정한 값이 아니라 사용자의 예상이다. 기업 내부 업무 에이전트가 아니라 일반 사용자 경험이 중심이다.",
+      "mine": "포커스 1의 '사람의 주의가 병목'이라는 결론과 짝을 이룬다. 사내 에이전트 검토 체크리스트를 '결과가 맞는가' 하나에서 '한다고 한 일을 실제로 했는가(실행 로그 대조)', '다른 에이전트에게 넘겼는가', '진척 없이 돌고 있지 않은가' 세 줄로 늘리면, 사람이 놓치기 쉬운 심각한 실패를 기계적으로 잡을 수 있다.",
+      "sources": [
+        {
+          "name": "arXiv 2610.34748",
+          "url": "https://arxiv.org/abs/2610.34748"
+        },
+        {
+          "name": "Microsoft Research 논문 페이지",
+          "url": "https://www.microsoft.com/en-us/research/publication/babysitting-ai-agents-a-user-centered-taxonomy-and-study-of-agentic-delegation-failures/"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "section": "radar",
+      "cat": "agent",
+      "title": "Perplexity, 코딩 에이전트 'Perplexity for Engineering' 출시",
+      "summary": "작업 도중 모델을 바꾸고 여러 머신에서 에이전트를 돌릴 수 있으며, 기존 Claude Code·Codex 설정을 가져올 수 있다. 12월 17일 유료 요금제용 Mac 앱과 macOS·Linux CLI로 나왔다.",
+      "sources": [
+        {
+          "name": "The New Stack",
+          "url": "https://thenewstack.io/perplexity-engineering-coding-agent"
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "section": "radar",
+      "cat": "mfg",
+      "kr": true,
+      "title": "솔트웨어, 반도체 소부장 3곳 데이터 2억 건 정제해 현장 에이전트 21종 개발",
+      "summary": "AI를 처음 도입한 반도체 소재·부품·장비 기업 세 곳에서 자료 검색, 설비 이상 탐지 등 5개 업무에 적용했고, 부품사 KSM에는 도면 검색을 붙였다. 중소 제조사의 첫 에이전트가 '데이터 정제'부터 시작한다는 점을 보여 준다.",
+      "sources": [
+        {
+          "name": "ZDNet Korea",
+          "url": "https://zdnet.co.kr/view/?no=20261218162929"
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "section": "radar",
+      "cat": "logistics",
+      "title": "벨기에 A&C Systems, XYZ Robotics로 컨테이너 입고 하역부터 팔레타이징까지 자동화",
+      "summary": "아르스호트 창고에서 컨테이너 하역·스캔·분류·팔레타이징을 한 흐름으로 묶었다. 같은 주 도크 로봇 업체 Slip Robotics는 6천만 달러 시리즈 C를 유치해, 상하차 도크 자동화로 돈이 몰리는 흐름이 이어졌다.",
+      "sources": [
+        {
+          "name": "MENAFN / Robotics & Automation News",
+          "url": "https://menafn.com/1112142004/AC-Systems-Automates-Inbound-Logistics-With-XYZ-Robotics-In-Belgium"
+        },
+        {
+          "name": "Sourcing Journal — Slip Robotics Series C",
+          "url": "https://wwd.com/sourcing-journal/logistics/slip-robotics-raises-60-million-series-c-funding-warehouse-docks-1239504222"
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "section": "radar",
+      "cat": "model",
+      "title": "Mistral 5 첫 모델 Flash·Nano, 오픈 웨이트 프리뷰로 공개",
+      "summary": "둘 다 100만 토큰 컨텍스트의 전문가 혼합(MoE) 모델로, NVIDIA와 함께 만들었다. 정식 출시일은 미정이고, 벤치마크·가격 수치는 매체마다 조금씩 달라 공식 문서 확인이 필요하다.",
+      "sources": [
+        {
+          "name": "SiliconANGLE",
+          "url": "https://siliconangle.com/2026/12/17/mistral-announces-nano-and-flash-the-first-two-mistral-5-ai-family-models/"
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "section": "radar",
+      "cat": "industry",
+      "title": "Anthropic, 오늘(12/21) 나스닥-100 편입 발효",
+      "summary": "신규 상장사 조기 편입 규정에 따른 것으로, 연례 재조정과 함께 CoreWeave는 빠진다. 지수 내 비중은 약 2.4%로 예상된다.",
+      "sources": [
+        {
+          "name": "CNBC (12/18)",
+          "url": "https://www.cnbc.com/2026/12/18/anthropic-is-set-to-join-the-nasdaq-100-the-shares-should-be-in-demand-next-week.html"
+        },
+        {
+          "name": "Nasdaq 보도자료",
+          "url": "https://www.nasdaq.com/press-release/anthropic-pbc-join-nasdaq-100-indexr-inclusion-coincide-annual-december"
+        }
+      ]
+    },
+    {
+      "id": "t1",
+      "section": "try",
+      "cat": "ax",
+      "title": "내 에이전트 과제 세 개의 '검토 시간'을 재 보기",
+      "summary": "포커스 1이 말하는 병목은 사람의 주의다. 감으로 말하지 말고, 이번 주에 돌리는 에이전트 과제의 사람 검토 시간을 직접 재 보자.",
+      "mine": "오늘 에이전트에게 맡기는 일 세 개를 골라, 결과를 받아 확인·수정하는 데 든 시간을 분 단위로 적는다. 같은 일을 직접 했다면 걸렸을 시간도 옆에 적는다. 검토 시간이 직접 하는 시간의 절반을 넘는 과제는 '쪼개서 맡기기' 또는 '확인 항목을 체크리스트로 바꾸기' 중 하나를 바로 시도해 본다. 30분이면 된다.",
+      "sources": [
+        {
+          "name": "Anthropic — Evidence from scaling agents at Anthropic",
+          "url": "https://www.anthropic.com/institute/scaling-agents"
+        }
+      ]
+    }
+  ],
+  "memo": [
+    {
+      "when": "화",
+      "text": "에이전트·데이터 포커스: 에이전트 무리를 운영할 때 작업 배분·검증 구조, 컨텍스트 레이어 후속 소식"
+    },
+    {
+      "when": "12/29",
+      "text": "중국 다리형 로봇·고성능 관절 수출 허가제 시행: 휴머노이드 부품 조달 영향"
+    },
+    {
+      "when": "12/31",
+      "text": "Kodiak I-45 무인 운행 확대 목표 시점, 연말 무인 트럭 대수 목표 달성 여부"
+    }
+  ]
+}
+</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
+const $=id=>document.getElementById(id);
+const CATS={ax:'AX·일하는 방식',agent:'에이전트',data:'데이터×에이전트',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스',howto:'잘 쓰는 법',industry:'AI 업계',etc:'기타'};
+const ROTA=[['월','ax','AX'],['화','agent','에이전트·데이터'],['수','logistics','물류·교통'],['목','mfg','제조'],['금','model','모델·활용'],['토','etc','리뷰'],['일','etc','심층']];
+const FOCUS={ax:'AX·일하는 방식',agent:'에이전트·데이터',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스·잘 쓰는 법'};
+const KIND={daily:'데일리',weekly:'위클리 리뷰',deep:'심층 리포트'};
+const lab=c=>`<span class="lab" style="--c:var(--c-${esc(c)})">${esc(CATS[c]||c)}</span>`;
+const sig=x=>x.signal?`<span class="sig">${esc(x.signal)}</span>`:'';
+const srcs=a=>(a||[]).length?`<div class="src">${a.map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}</div>`:'';
+const callouts=x=>(x.why?`<div class="why"><b>왜 중요한가</b>${esc(x.why)}</div>`:'')+(x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:'');
+const [Y,M,DD]=(D.date||'2026-01-01').split('-').map(Number);
+const dt=new Date(Date.UTC(Y,M-1,DD)); const dow=(dt.getUTCDay()+6)%7; // 월=0
+const weekDates=ROTA.map((_,i)=>{const t=new Date(dt);t.setUTCDate(DD-dow+i);return t.toISOString().slice(0,10)});
+function drawWeek(list){
+  const have=Object.fromEntries((list||[]).map(x=>[x.date,x]));
+  $('week').innerHTML=ROTA.map(([w,c,l],i)=>{
+    const d=weekDates[i],x=have[d],on=i===dow,col=c==='etc'?'var(--ink)':`var(--c-${c})`;
+    const inner=`${w} ${+d.slice(8)}<b>${l}</b>`;
+    const cls=on?'on':'';
+    return x&&!on?`<a class="${cls}" style="--c:${col}" href="../${x.kind}/${x.date}.html">${inner}</a>`:`<span class="${cls}" style="--c:${col}"${on?' aria-current="page"':''}>${inner}</span>`}).join('');
+}
+drawWeek([]);
+document.title=`AI ${KIND[D.kind]||''} · ${D.date}`;
+$('meta').textContent=`${M}월 ${DD}일 ${D.weekday||ROTA[dow][0]}요일 · 약 ${D.read_min||5}분 읽기`+(D.sample?' · 예시 데이터':'');
+const memo=D.memo||[];
+if($('memo')){$('memo').innerHTML=memo.map(x=>`<li><b>${esc(x.when)}</b><span>${esc(x.text)}</span></li>`).join('');if(!memo.length)$('memo-sec').hidden=true}
+$('foot').textContent='매일 새벽 Claude가 정리합니다. 평일은 요일마다 한 분야를 깊게, 토요일은 한 주 리뷰, 일요일은 심층 리포트입니다. 수치는 원문 링크에서 확인하세요.';
+fetch('../briefings.json').then(r=>r.ok?r.json():[]).then(list=>{
+  drawWeek(list);
+  const i=list.findIndex(x=>x.date===D.date&&x.kind===D.kind); if(i<0) return;
+  const link=(el,x,label)=>{if(!x)return;el.href=`../${x.kind}/${x.date}.html`;el.textContent=label;el.hidden=false};
+  link($('prev'),list[i+1],'← 이전');link($('next'),list[i-1],'다음 →');
+}).catch(()=>{});
+
+$('kick').textContent=`${ROTA[dow][0]}요일 포커스 · ${FOCUS[D.focus]||CATS[D.focus]||''}`;
+$('kick').style.setProperty('--c',`var(--c-${D.focus})`);
+$('title').textContent=D.headline||'AI 데일리';
+const items=D.items||[];
+const S=s=>items.filter(x=>x.section===s);
+$('focus').innerHTML=S('focus').map(x=>`<article class="story" id="${esc(x.id)}">${lab(x.cat)}${x.kr?'<span class="kr">국내</span>':''}
+  <h2>${esc(x.title)}${sig(x)}</h2>${x.dek?`<p class="dek">${esc(x.dek)}</p>`:''}
+  ${(Array.isArray(x.body)?x.body:[x.body||x.summary]).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}${callouts(x)}${srcs(x.sources)}</article>`).join('');
+const pp=S('paper');
+$('paper').innerHTML=pp.map(x=>`<article class="paper" id="${esc(x.id)}" style="--c:var(--c-${esc(x.cat)})"><div class="pk">관련 연구·논문</div><h2>${esc(x.title)}</h2>
+  ${(x.by||x.venue)?`<p class="by">${esc([x.by,x.venue].filter(Boolean).join(' · '))}</p>`:''}${x.summary?`<p>${esc(x.summary)}</p>`:''}
+  <dl>${[['방법',x.method],['결과',x.finding],['한계',x.limit]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+  ${x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:''}${srcs(x.sources)}</article>`).join('');
+if(!pp.length) $('paper-sec').hidden=true;
+const t=S('try');
+$('try').innerHTML=t.map(x=>`<div class="try">${lab(x.cat)}<h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${x.mine?`<div class="mine"><b>이렇게 해보기</b>${esc(x.mine)}</div>`:''}${srcs(x.sources)}</div>`).join('');
+if(!t.length) $('try-sec').hidden=true;
+const bz=S('buzz');
+$('buzz').innerHTML=bz.map(x=>`<li>${lab(x.cat)}<div><b>${esc(x.title)}${x.kr?'<span class="kr">국내</span>':''}${sig(x)}</b><p>${esc(x.summary)}</p>${srcs(x.sources)}</div></li>`).join('');
+if(!bz.length) $('buzz-sec').hidden=true;
+const order=Object.keys(CATS);
+const r=S('radar').sort((a,b)=>order.indexOf(a.cat)-order.indexOf(b.cat));
+$('radar').innerHTML=r.map(x=>`<li>${lab(x.cat)}<div><b>${esc(x.title)}${x.kr?'<span class="kr">국내</span>':''}${sig(x)}</b><p>${esc(x.summary)}</p>${srcs(x.sources)}</div></li>`).join('');
+if(!r.length) $('radar-sec').hidden=true;
+}
+</script>
+</body>
+</html>
