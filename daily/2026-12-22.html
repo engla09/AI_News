@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 브리핑</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* VOICE 아침에 한 분야를 제대로 읽는 시간. 평일은 포커스 1~2편 + 분야별 한 줄, 주말은 리뷰와 심층.
+   PICTURE 상단 요일 띠: 이번 주 어디쯤인지, 오늘이 어느 분야의 날인지 한눈에.
+   COLOUR 흰 바탕+먹색, 분야 8색(요일 띠·레이더·라벨에서 같은 색). TYPE IBM Plex Sans KR. LAYOUT 한 단 680px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#FFFFFF,#16181C);--ink:light-dark(#191C22,#ECEEF2);--sub:light-dark(#5D636E,#A3A9B4);
+  --line:light-dark(#E6E8EC,#2B2F36);--soft:light-dark(#F5F6F8,#1E2126);--link:light-dark(#1F4FD8,#8FAAFF);--mark:light-dark(#D98E04,#F2B33D);
+  --c-ax:light-dark(#7442C8,#B193EE);--c-agent:light-dark(#2F5BD3,#7E9DF2);--c-data:light-dark(#0F7B63,#4CC3A0);
+  --c-logistics:light-dark(#C2510E,#F2955A);--c-mfg:light-dark(#9A3412,#F07F5C);--c-model:light-dark(#4B5563,#AEB5C0);
+  --c-howto:light-dark(#B3306B,#F07BB0);--c-industry:light-dark(#7A6A2A,#C9B66A);--c-etc:light-dark(#8A8F98,#7C828C)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.72 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:20px 18px 96px}
+.daynav{display:grid;grid-template-columns:1fr auto 1fr;font-size:13px;min-height:20px}
+#next{text-align:right;grid-column:3}#prev{grid-column:1}.daynav a[href$='index.html']{grid-column:2}
+.daynav a{color:var(--sub);text-decoration:none}.daynav a:hover{color:var(--ink)}
+/* 요일 띠 */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:16px 0 22px;font-size:11.5px;line-height:1.3}
+.week a,.week span{display:block;padding:7px 4px 6px;border-top:3px solid var(--c);color:var(--sub);text-decoration:none;text-align:left}
+.week b{display:block;font-size:12.5px;color:var(--ink);font-weight:600}
+.week .on{background:var(--soft);color:var(--ink)}
+.week .on b{color:var(--c)}
+.week .past{opacity:.55}
+@media (max-width:420px){.week{font-size:10.5px}.week a,.week span{padding:6px 2px}}
+.head .kick{font-size:14px;font-weight:600;color:var(--c,var(--sub))}
+.head h1{font-size:27px;line-height:1.3;margin:4px 0 0;letter-spacing:-.02em}
+.head .meta{color:var(--sub);font-size:13.5px;margin-top:8px}
+h2.sec{font-size:13.5px;font-weight:600;color:var(--sub);margin:40px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.lab{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--c)}
+.lab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.why,.mine{margin:12px 0;padding:10px 14px;border-radius:4px;background:var(--soft);font-size:15.5px}
+.why b,.mine b{display:block;font-size:13px;margin-bottom:2px}
+.mine{box-shadow:inset 3px 0 0 var(--mark)}
+.src{font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+.memo ul{list-style:none;margin:0;padding:0}
+.memo li{display:grid;grid-template-columns:76px minmax(0,1fr);padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.memo b{font-weight:600;white-space:nowrap}
+footer{margin-top:40px;font-size:13px;color:var(--sub)}
+.sig{display:inline-block;font-size:12px;font-weight:600;color:var(--mark);border:1px solid currentColor;border-radius:10px;padding:0 8px;line-height:1.6;margin-left:8px;vertical-align:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.story{margin-top:30px}
+.story+.story{padding-top:28px;border-top:1px solid var(--line)}
+.story h2{font-size:21px;line-height:1.42;margin:6px 0 4px;letter-spacing:-.01em}
+.story .dek{color:var(--sub);font-size:15.5px;margin:0 0 14px}
+.story p{margin:0 0 12px}
+.paper{margin-top:30px;padding:16px 18px;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:4px}
+.paper .pk{font-size:13px;font-weight:600;color:var(--sub)}
+.paper h2{font-size:19px;line-height:1.45;margin:6px 0 2px}
+.paper .by{font-size:13.5px;color:var(--sub);margin:0 0 12px}
+.paper p{margin:0 0 10px;font-size:16px}
+.paper dl{margin:0 0 10px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 10px;font-size:15.5px;line-height:1.65}
+.paper dt{font-weight:600;color:var(--sub);font-size:13.5px;padding-top:2px}
+.paper dd{margin:0}
+.kr{font-size:12px;font-weight:600;color:var(--sub);margin-left:8px}
+.try{border:1.5px solid var(--ink);border-radius:6px;padding:14px 16px}
+.try h3{font-size:17px;margin:4px 0 6px;line-height:1.45}
+.try p{margin:0 0 8px;font-size:15.5px}
+.radar{list-style:none;margin:0;padding:0}
+.radar li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.radar .lab{align-self:start;padding-top:2px;font-size:12.5px}
+.radar b{display:block;font-weight:600;line-height:1.5}
+.radar p{margin:2px 0 0;color:var(--sub);font-size:15px;line-height:1.6}
+.radar .src{margin-top:4px}
+@media (max-width:420px){.radar li{grid-template-columns:1fr;gap:2px}}
+</style>
+<nav class="daynav" aria-label="다른 날"><a id="prev" hidden></a><a href="../index.html">전체 목록</a><a id="next" hidden></a></nav>
+<nav class="week" id="week" aria-label="이번 주"></nav>
+<header class="head"><div class="kick" id="kick"></div><h1 id="title"></h1><div class="meta" id="meta"></div></header>
+<main id="focus"></main>
+<section id="paper-sec"><div id="paper"></div></section>
+<section id="try-sec"><h2 class="sec">오늘 해볼 것</h2><div id="try"></div></section>
+<section id="buzz-sec"><h2 class="sec">요즘 많이 회자되는 것</h2><ul class="radar buzz" id="buzz"></ul></section>
+<section id="radar-sec"><h2 class="sec">분야별 한 줄</h2><ul class="radar" id="radar"></ul></section>
+<section class="memo" id="memo-sec"><h2 class="sec">이어서 볼 것</h2><ul id="memo"></ul></section>
+<footer id="foot"></footer>
+</div>
+
+<!--
+  ===== 예약 작업은 아래 JSON만 채운다. 위의 HTML/CSS와 아래 스크립트는 절대 수정하지 않는다. =====
+  [데일리 · 월~금]
+  focus: 오늘의 포커스 분야. 월 ax | 화 agent | 수 logistics | 목 mfg | 금 model
+  items[].section:
+    focus (1~2개) 오늘 분야를 깊게. title, dek(한 줄 요지), body(문단 배열 3~5개: 무슨 일 → 배경·맥락 → 의미), why, mine, sources
+    paper (정확히 1개) 포커스 분야의 연구·논문. title, by(저자·소속), venue(학회·arXiv·기업 연구소 등과 날짜), summary(무엇을 풀려는 연구인가),
+          method(어떻게), finding(무엇을 보였나), limit(한계·주의점), mine, sources(논문 링크 필수)
+    try   (0~1개, 금요일은 필수) 30분~1시간에 해볼 것. title, summary, mine(구체적 행동), sources
+    buzz  (2~4개) 커뮤니티·SNS에서 실제로 많이 회자된 것. title, summary(무슨 얘기가 오가는지 1~2문장), signal(화제 근거: 예 "HN 1,500점·댓글 700", "GeekNews 1위", "HF 논문 2.3k"), sources
+          포커스·레이더와 겹치면 buzz 에 다시 넣지 말고 그 항목에 signal 만 붙인다.
+    radar (분야마다 최대 1개, 소식 없으면 생략) title, summary(1~2문장), sources
+  cat: ax | agent | data | logistics | mfg | model | howto | industry | etc
+  kr: true 면 국내 소식 표시. signal: 어느 항목이든 화제 근거가 있으면 넣는다(제목 옆에 표시).
+-->
+<script type="application/json" id="data">
+{
+  "date": "2026-12-22",
+  "weekday": "화",
+  "kind": "daily",
+  "focus": "agent",
+  "read_min": 7,
+  "headline": "에이전트를 많이 돌릴수록 설계의 중심은 '무엇을 시키나'보다 '무엇이 걸러 내고 무엇이 막아 주나'로 간다: 수천 개 에이전트의 검증 파이프라인, 그리고 '프롬프트에서 설정으로' 다시 쓴 Claude Code 가이드",
+  "items": [
+    {"id":"f1","section":"focus","cat":"agent","title":"Claude 에이전트 수천 개가 공개 생물학 데이터를 뒤져 '추측' 수백 개를 내놨다: 눈여겨볼 것은 발견보다 걸러 내는 구조","dek":"후보 수만 개가 비판·문헌 대조·재현·중요도 평가를 거쳐 수백 개만 남았고, 실험으로 확인하는 일은 사람에게 넘겼다","body":["Anthropic이 12월 17일 'Claude Conjectures'를 공개했다. 분자생물학팀이 약 두 달 동안 Claude 에이전트 팀과 함께 공개 유전체·단백질 구조 데이터를 분석해 후보 발견 수만 개를 만들었고, 그중 수백 개를 골라 공개 카탈로그로 냈다. 항목 하나하나를 '추측(conjecture)'이라고 부르는데, 증거는 강하지만 아직 실험으로 확인되지 않은 진술이라는 뜻이다. 예를 들면 상어의 주된 후각 수용체일 수 있는 유전자군, 벌새에는 킬러 T세포가 없을 수도 있다는 관찰 같은 것들이다. 이걸 검증하려는 연구자에게 총 1억 달러까지 지원금을 주는데, 과제마다 현금 12만 달러와 Claude 크레딧 10만 달러이고 결과는 실패를 포함해 6개월 안에 공개해야 한다.","구조가 흥미롭다. 에이전트에게는 '새롭거나 이상하거나 전례 없어 보이는 것을 찾아라' 정도의 넓은 지시만 줬다. 발견을 맡은 에이전트는 DNA 반복 탐색, 단백질 구조 모델, 원시 DNA를 최대 6만 4천 글자까지 직접 읽는 방법 등으로 단서를 찾는다. 그러면 다른 에이전트가 그 단서를 비판하고, 또 다른 에이전트가 공개 문헌과 대조해 정말 새로운지 확인하고, 별도 무리가 분석을 재현해 보고, 또 다른 무리가 '사실이라면 얼마나 중요한가'를 등급으로 매긴다. 이 관문을 모두 통과한 단서만 과학자들이 보는 포럼에 올라가고, 과학자들은 거기서 질문하고 추가 분석을 요구하고 반박하면서 추측으로 다듬는다.","왜 이 구조가 중요한가. 어제 월요일 브리핑에서 다룬 Anthropic 사내 실측은 에이전트를 수만 개 돌리자 병목이 '사람의 주의'로 옮겨 갔다는 내용이었다. Conjectures는 그 문제에 대한 한 가지 답으로 읽힌다. 사람 앞에 오기 전에 에이전트끼리 반박하고 재현해서 대부분을 걸러 낸다는 것이다. 수만 개 중 수백 개만 남았으니 공개까지 간 비율은 대략 1~3% 수준으로 추정된다(공식 수치가 아니라 발표된 규모로 계산한 값이다).","한계도 분명하다. 실험으로 예비 증거까지 확인된 추측은 4개뿐이고, Anthropic 스스로 일부는 틀렸거나 이미 알려진 것일 수 있다고 적었다. 자동 검증 단계마다 얼마나 걸러졌고 오탐이 얼마였는지는 공개하지 않았다. AI 회사가 연구 질문을 미리 정해서 내놓는 방식에 회의적인 연구자들도 있다.","그래도 일하는 방식으로서의 시사점은 크다. 에이전트에게 데이터를 '뒤지게' 할 때 설계의 단위는 똑똑한 에이전트 하나가 아니라 '생성 → 반박 → 재현 → 중요도 평가 → 사람 검토'로 이어지는 파이프라인이다. 그리고 이 모든 게 가능했던 전제는 공개·정리된 데이터와 에이전트가 직접 질의할 수 있는 데이터베이스였다. 에이전트의 성과는 결국 데이터가 얼마나 정리돼 있느냐에 달려 있다."],"why":"에이전트를 대규모로 쓸 때 막히는 곳은 '생성'이 아니라 '검증과 사람의 주의'라는 점을, 실제로 돌아간 구조로 보여 준 공개 사례다.","mine":"공정·설비 데이터에서 이상 패턴을 찾는 일을 에이전트에게 맡긴다면, 찾는 에이전트보다 반박·재현 에이전트와 '현장 엔지니어에게 올릴 중요도 기준'을 먼저 정하자. 그리고 에이전트가 직접 질의할 수 있게 정리된 공정 데이터 저장소가 실제로 있는지부터 확인하자.","sources":[{"name":"Anthropic · Introducing Claude Conjectures","url":"https://www.anthropic.com/conjectures"},{"name":"Let's Data Science","url":"https://letsdatascience.com/news/anthropic-releases-claude-conjectures-catalog-with-up-to-100-5ac7bf0c"},{"name":"TechNews(대만)","url":"https://technews.tw/2026/12/18/anthropic-wants-to-solve-biology-it-needs-scientists-help/"}]},
+    {"id":"f2","section":"focus","cat":"agent","title":"Claude Code 공식 가이드가 '프롬프트에서 설정으로' 다시 쓰였다: 예외 없이 지켜야 할 규칙은 모델에게 부탁하지 말고 하네스에 걸어라","dek":"모델이 판단할 것과 하네스가 반드시 집행할 것을 나누고, 오래된 요령 일곱 가지는 '이제 그만해도 된다'고 정리했다","body":["Anthropic이 12월 16일 Claude Code 모범 사례를 새로 썼다. 한 줄 요약은 '모범 사례가 프롬프트에서 사용자의 설정으로 옮겨 갔다'이다. 개편된 공식 문서는 대부분의 경우 새 세션에서 처음 쓴 평범한 프롬프트가 이미 제대로 동작한다고 전제한다. 새 세션은 명령마다 승인을 받지 않는 auto mode로 시작하고, 독립적인 일은 하위 에이전트에 맡기며, 컨텍스트 창이 차기 전에 대화를 자동으로 압축한다. 설정이 필요한 건 저장소 코드만 봐서는 알 수 없는 것들, 예를 들면 한 사람 머릿속에만 있는 배포 절차, 절대 읽으면 안 되는 파일, 통과해야만 끝난 것으로 치는 검사, 지켜야 할 예산 같은 것뿐이라고 정리했다.","핵심은 지시를 두 종류로 나눈 것이다. 프롬프트, CLAUDE.md, 스킬처럼 모델이 읽고 판단하는 지시는 비결정적이다. 대개 따르지만 보장은 없다. 훅, 거부 규칙, 관리 설정처럼 하네스가 매번 집행하는 지시는 결정적이다. 문서는 '무엇을 할지, 무엇을 건드릴 수 있는지, 언제 끝났는지, 얼마나 쓸지, 누가 최종 결정하는지' 다섯 축마다 두 형태를 짝지어 보여 준다. 대부분은 코드를 직접 보는 모델에게 판단을 맡기는 편이 낫고, 예외가 없어야 하는 프로젝트 고유 규칙만 결정적으로 걸라고 권한다. 판별법도 줬다. CLAUDE.md의 한 줄에 강조를 계속 덧붙이는데도 놓친다면 그 줄은 훅으로 옮겨야 한다는 신호이고, 반대로 취향에 불과한 규칙을 훅으로 걸어 뒀다면 지우고 모델에게 맡기라는 것이다.","'이제 그만해도 되는 것' 목록이 특히 실용적이다. 컨텍스트 창을 공격적으로 관리하기(지금 모델은 대부분 100만 토큰 창이고 압축이 자동이다), IMPORTANT나 대문자로 강조하기(요즘 모델은 평범한 문장도 잘 따르고, 강조를 쌓으면 오히려 규칙을 과하게 적용한다), 컨텍스트를 아끼려고 하위 에이전트 쓰기, 하위 에이전트에 맡기면 답이 좋아진다고 믿기(같은 일을 넘긴다고 나아지지 않는다. 내 추론을 보지 않은 새 리뷰어가 도움이 되는 것은 다른 이야기다), 'think hard' 같은 문구 넣기(실제 조절 장치는 노력 수준 설정이다), '계속해, 게으르지 마' 같은 재촉, CLAUDE.md에 아키텍처와 파일 구조 설명하기가 그 목록이다.","사람이 자리를 비운 채 돌릴 때를 위한 점검 질문 다섯 개도 정리됐다. 완료 기준을 아는가, 자기 작업을 확인할 수단이 있는가, 무엇을 건드릴 수 있는가, 무엇이 멈추게 하는가(턴 수나 비용 상한), 결과는 어디로 가고 누가 승인하는가. Anthropic의 Lydia Hallie도 개발자 행사 발표에서 같은 취지로, 사람이 한 단계씩 승인하던 감독을 모델·하네스·실행 환경에 나눠 맡기는 쪽으로 바뀌었다고 설명했다(발표 내용은 2차 요약 기준).","지난주 금요일에 다룬 OpenAI 최신 모델 가이드의 '넓은 지시를 하나씩 빼 보라'와 같은 방향이다. 모델사 두 곳이 같은 달에 '지시는 줄이고, 경계는 시스템에 걸라'는 결론을 냈다. 코딩 도구 이야기처럼 보이지만, 사내 업무 에이전트에도 그대로 옮길 수 있는 설계 원칙이다."],"why":"에이전트 지침을 '정책 문서'와 '집행 장치'로 나누는 기준이 공식 문서로 나왔다. 사내 에이전트에서 프롬프트로 막고 있는 위험한 동작을 어디로 옮길지 정할 때 그대로 쓸 수 있다.","mine":"사내 에이전트 지침에서 '절대 ~하지 말 것' 류 문장을 모두 뽑아, MCP 서버 권한·도구 허용 목록·사람 승인 단계로 옮길 수 있는 것을 분류해 보자. 예를 들어 MES 쓰기는 프롬프트로 금지하지 말고 MCP 서버에서 읽기 전용으로 내보내는 식이다.","sources":[{"name":"Claude Code Docs · Best practices","url":"https://code.claude.com/docs/en/best-practices"},{"name":"Claude Blog · Rethinking Claude Code best practices","url":"https://claude.com/blog"},{"name":"Sean Weldon · 발표 요약","url":"https://www.sean-weldon.com/blog/2026-11-16-rethinking-claude-code-best-practices-lydia-hallie-anthropic"}]},
+    {"id":"p1","section":"paper","cat":"agent","title":"TokenEconomizer: 같은 저장소에서 매번 처음부터 다시 배우는 코딩 에이전트의 비용을, 지난 세션 기록으로 줄인다","by":"Aaron J. Li, Weijia Xu, Michel Galley, Jianfeng Gao 외 · Microsoft Research·UC Berkeley","venue":"arXiv 2610.22732 · 2026년 10월 (Microsoft Research 블로그 11월 16일)","summary":"코딩 에이전트는 실제로는 하나의 프로젝트에서 계속 쓰이는데, 효율 평가는 대부분 과제 하나씩 따로 한다. 연구진은 연속된 실제 과제로 평가해 보니 에이전트가 같은 저장소 사실을 매번 다시 찾고, 쓰지 않을 도구를 매번 불러오고, 실패하는 접근을 되풀이하면서 환경에 따라 반복되는 토큰 비용이 생긴다는 점을 확인했다. 이 반복 비용을 줄이는 것이 목표다.","method":"에이전트나 모델 내부를 고치지 않고 바깥에 붙이는 제어기다. 끝난 세션 기록을 읽고 세 가지를 결정한다. 첫째, 여러 세션에서 확인된 패턴만 한 줄짜리 저장소 메모로 넣고, 반대 증거가 나오면 지운다. 둘째, 기록상 계속 쓰이지 않는 도구를 빼되 핵심 명령·파일 편집 도구는 남기고 언제든 되살릴 수 있게 한다. 셋째, 판정 모델이 '막혔다'고 보면 다른 접근을 권하는 짧은 메모를 넣는다. Claude Code, Codex, GitHub Copilot CLI를 최신 모델과 짝지어 SWE-Bench 6개 저장소의 과제 277개를 순서대로 풀게 했다.","finding":"과제당 평균 비용이 18.4~30.9% 줄었고 성공률은 비슷하게 유지됐다(다섯 조합 중 네 곳에서는 올랐다). 시험한 모든 저장소에서 여섯 번째 과제쯤부터 누적 비용이 기본 설정보다 낮아졌다. 연속 웹 개발과 보안 감사 과제에서는 6.4~21.2%를 줄였다. 추론 노력을 낮추는 방법도 비슷하거나 더 많이 아꼈지만 성능이 크게 떨어졌다.","limit":"처음 몇 과제는 학습 중이라 오히려 비용이 더 들 수 있고, 효과는 기록이 쌓여야 나온다. 벤치마크와 에이전트·모델 조합이 한정돼 있다. 공개판의 '막힘' 개입은 개발자에게 알림을 보내는 데서 끝나고 에이전트를 직접 멈추지는 않는다.","mine":"사내 업무 에이전트도 매일 같은 MES·WMS를 처음부터 다시 탐색한다. 세션 기록에서 여러 번 확인된 사실만 메모로 올리고 반증이 나오면 지우는 규칙은, 오늘 두 번째 포커스의 'CLAUDE.md에는 다시 찾는 데 비용이 드는 것만 적어라'를 자동으로 해 주는 버전이다. 사내 에이전트 로그에서 반복 탐색 비용부터 재 보자.","sources":[{"name":"Microsoft Research · 논문 페이지","url":"https://www.microsoft.com/en-us/research/publication/tokeneconomizer-experience-driven-black-box-cost-control-for-coding-agents/"},{"name":"Microsoft Research Blog","url":"https://www.microsoft.com/en-us/research/blog/tokeneconomizer-learning-from-experience-to-make-ai-coding-agents-more-efficient/"},{"name":"GitHub · microsoft/TokenEconomizer","url":"https://github.com/microsoft/TokenEconomizer"}]},
+    {"id":"r1","section":"radar","cat":"ax","title":"Salesforce 신뢰 책임자: '통제된 길을 주지 않으면 직원은 자기 길을 만든다, 보호 장치는 정책이 아니라 구조에'","summary":"Meir Amiel은 AI 위험의 큰 몫이 통제 밖에서 쓰이는 AI에서 나온다며, 보안·프라이버시 통제를 처음부터 시스템 구조에 넣어야 한다고 말했다. 공급사에 물어야 할 질문(암호화 키는 누가 쥐나, 운영자가 고객 모르게 접근할 수 있나 등)도 정리했다. Anthropic 고객 사례 페이지의 인터뷰이고, Salesforce Ventures가 Anthropic 투자사라는 점은 감안해서 읽자.","sources":[{"name":"Claude · Perspectives","url":"https://claude.com/resources/articles/salesforce-meir-amiel-on-why-safeguards-belong-in-architecture"}]},
+    {"id":"r2","section":"radar","cat":"logistics","title":"미 의회, 적대국 커넥티드 차량 금지법 통과: 대형 상용차는 별도 일정","summary":"12월 17일 의회를 통과한 Connected Vehicle Security Act는 중국·러시아·북한·이란이 만들거나 통제하는 커넥티드 차량과 부품의 수입·판매를 막는다. 1만 파운드(약 4.5톤)를 넘는 상용차에는 시행 시점을 따로 둬서, 자율주행 트럭의 센서·통신 부품 공급망이 직접 영향을 받는다.","sources":[{"name":"FreightWaves","url":"https://www.freightwaves.com/news/truckers-applaud-congress-passage-of-foreign-connected-vehicle-ban"},{"name":"Work Truck","url":"https://www.worktruckonline.com/news/congress-passes-connected-vehicle-security-act-with-separate-timeline-for-heavier-trucks"}]},
+    {"id":"r3","section":"radar","cat":"mfg","kr":true,"title":"현대차 조지아 공장 Atlas 시험: MES 주문을 읽고 부품을 골라 담는 시퀀싱 98% 완수, 속도는 아직 절반","summary":"보스턴다이내믹스 Atlas가 현대차그룹 메타플랜트(HMGMA) 안 응용센터에서 1주일 동안 부품 시퀀싱을 시험해 98%를 끝냈다(사람이 도운 경우 포함). 생산에 필요한 속도의 절반 정도라 두 배 빠르게 만드는 것이 목표이고, 2028년 공장 투입을 계획한다.","sources":[{"name":"Korea JoongAng Daily","url":"https://www.koreajoongangdaily.com/business/when-atlas-drops-a-car-part-it-knows-how-to-recover-and-get-back-to-work/13028389"},{"name":"The Robot Report","url":"https://www.therobotreport.com/boston-dynamics-targets-2x-speed-improvement-after-atlas-pilot/"}]},
+    {"id":"r4","section":"radar","cat":"model","title":"Claude 헌법 2판: 다른 에이전트와 함께 일할 때의 규칙이 처음 들어갔다","summary":"12월 21일 개정판에는 다른 AI 에이전트(자기 복제본 포함)와 자율적으로 협업할 때 동료처럼 협력하되 불법 행위는 거부하고 사람에게 알리라는 항목이 새로 생겼다. 허가 없는 내부 고발은 하지 말라고 명시했고, 문서는 크게 짧아졌다.","sources":[{"name":"Anthropic","url":"https://www.anthropic.com/news/updating-claudes-constitution"}]},
+    {"id":"r5","section":"radar","cat":"howto","title":"새 모델을 평가하는 법, 여섯 팀의 공통점: '노력 수준마다 다시 재라'","summary":"Optiver·Deloitte·Factory·Box 등은 실제 업무로 만든 평가셋, 노력 수준별 재측정, 정답 여부 외에 비용·시간·일관성까지 보는 채점, 평가셋 자체 점검을 꼽았다. Optiver에서는 새 모델의 중간 노력 설정이 이전 모델의 최고 노력 설정과 비슷한 점수를 출력 토큰 53% 적게 냈다.","sources":[{"name":"Claude · How teams evaluate new models","url":"https://claude.com/resources/articles/how-teams-evaluate-new-models"}]},
+    {"id":"t1","section":"try","cat":"agent","title":"자동으로 도는 에이전트 작업 하나에 '무인 실행 5문' 붙여 보기","summary":"정기 리포트 생성이나 데이터 점검처럼 사람이 보지 않을 때 도는 에이전트 작업 하나를 골라, 공식 가이드의 다섯 질문에 한 줄씩 답해 본다.","mine":"① 완료 기준이 문장으로 있나 ② 스스로 확인할 검사(스키마 검증, 건수 대조)가 있나 ③ 쓰기 권한이 필요한 도구만 열려 있나 ④ 턴·비용 상한이 걸려 있나 ⑤ 결과를 누가 승인하나. '아니오'가 나온 칸마다 프롬프트 문장 대신 설정(도구 허용 목록, 읽기 전용 MCP, 상한, 승인 단계)으로 막는 방법을 하나씩 적어 보자. 30분이면 된다.","sources":[{"name":"Claude Code Docs · Let Claude run without you","url":"https://code.claude.com/docs/en/best-practices"}]}
+  ],
+  "memo": [
+    {"when":"수","text":"물류·교통 포커스: 적대국 커넥티드 차량 금지법이 자율주행 트럭 부품 공급망에 주는 영향, 연말 무인 트럭 목표 점검"},
+    {"when":"12/29","text":"중국 다리형 로봇·고성능 관절 수출 허가제 시행: 휴머노이드 부품 조달 영향"},
+    {"when":"1월 첫 주","text":"Claude Conjectures 검증 지원금 심사 시작. 첫 검증 결과(실패 포함)는 선정 후 6개월 안에 공개"}
+  ]
+}
+</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
+const $=id=>document.getElementById(id);
+const CATS={ax:'AX·일하는 방식',agent:'에이전트',data:'데이터×에이전트',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스',howto:'잘 쓰는 법',industry:'AI 업계',etc:'기타'};
+const ROTA=[['월','ax','AX'],['화','agent','에이전트·데이터'],['수','logistics','물류·교통'],['목','mfg','제조'],['금','model','모델·활용'],['토','etc','리뷰'],['일','etc','심층']];
+const FOCUS={ax:'AX·일하는 방식',agent:'에이전트·데이터',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스·잘 쓰는 법'};
+const KIND={daily:'데일리',weekly:'위클리 리뷰',deep:'심층 리포트'};
+const lab=c=>`<span class="lab" style="--c:var(--c-${esc(c)})">${esc(CATS[c]||c)}</span>`;
+const sig=x=>x.signal?`<span class="sig">${esc(x.signal)}</span>`:'';
+const srcs=a=>(a||[]).length?`<div class="src">${a.map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}</div>`:'';
+const callouts=x=>(x.why?`<div class="why"><b>왜 중요한가</b>${esc(x.why)}</div>`:'')+(x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:'');
+const [Y,M,DD]=(D.date||'2026-01-01').split('-').map(Number);
+const dt=new Date(Date.UTC(Y,M-1,DD)); const dow=(dt.getUTCDay()+6)%7; // 월=0
+const weekDates=ROTA.map((_,i)=>{const t=new Date(dt);t.setUTCDate(DD-dow+i);return t.toISOString().slice(0,10)});
+function drawWeek(list){
+  const have=Object.fromEntries((list||[]).map(x=>[x.date,x]));
+  $('week').innerHTML=ROTA.map(([w,c,l],i)=>{
+    const d=weekDates[i],x=have[d],on=i===dow,col=c==='etc'?'var(--ink)':`var(--c-${c})`;
+    const inner=`${w} ${+d.slice(8)}<b>${l}</b>`;
+    const cls=on?'on':'';
+    return x&&!on?`<a class="${cls}" style="--c:${col}" href="../${x.kind}/${x.date}.html">${inner}</a>`:`<span class="${cls}" style="--c:${col}"${on?' aria-current="page"':''}>${inner}</span>`}).join('');
+}
+drawWeek([]);
+document.title=`AI ${KIND[D.kind]||''} · ${D.date}`;
+$('meta').textContent=`${M}월 ${DD}일 ${D.weekday||ROTA[dow][0]}요일 · 약 ${D.read_min||5}분 읽기`+(D.sample?' · 예시 데이터':'');
+const memo=D.memo||[];
+if($('memo')){$('memo').innerHTML=memo.map(x=>`<li><b>${esc(x.when)}</b><span>${esc(x.text)}</span></li>`).join('');if(!memo.length)$('memo-sec').hidden=true}
+$('foot').textContent='매일 새벽 Claude가 정리합니다. 평일은 요일마다 한 분야를 깊게, 토요일은 한 주 리뷰, 일요일은 심층 리포트입니다. 수치는 원문 링크에서 확인하세요.';
+fetch('../briefings.json').then(r=>r.ok?r.json():[]).then(list=>{
+  drawWeek(list);
+  const i=list.findIndex(x=>x.date===D.date&&x.kind===D.kind); if(i<0) return;
+  const link=(el,x,label)=>{if(!x)return;el.href=`../${x.kind}/${x.date}.html`;el.textContent=label;el.hidden=false};
+  link($('prev'),list[i+1],'← 이전');link($('next'),list[i-1],'다음 →');
+}).catch(()=>{});
+
+$('kick').textContent=`${ROTA[dow][0]}요일 포커스 · ${FOCUS[D.focus]||CATS[D.focus]||''}`;
+$('kick').style.setProperty('--c',`var(--c-${D.focus})`);
+$('title').textContent=D.headline||'AI 데일리';
+const items=D.items||[];
+const S=s=>items.filter(x=>x.section===s);
+$('focus').innerHTML=S('focus').map(x=>`<article class="story" id="${esc(x.id)}">${lab(x.cat)}${x.kr?'<span class="kr">국내</span>':''}
+  <h2>${esc(x.title)}${sig(x)}</h2>${x.dek?`<p class="dek">${esc(x.dek)}</p>`:''}
+  ${(Array.isArray(x.body)?x.body:[x.body||x.summary]).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}${callouts(x)}${srcs(x.sources)}</article>`).join('');
+const pp=S('paper');
+$('paper').innerHTML=pp.map(x=>`<article class="paper" id="${esc(x.id)}" style="--c:var(--c-${esc(x.cat)})"><div class="pk">관련 연구·논문</div><h2>${esc(x.title)}</h2>
+  ${(x.by||x.venue)?`<p class="by">${esc([x.by,x.venue].filter(Boolean).join(' · '))}</p>`:''}${x.summary?`<p>${esc(x.summary)}</p>`:''}
+  <dl>${[['방법',x.method],['결과',x.finding],['한계',x.limit]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+  ${x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:''}${srcs(x.sources)}</article>`).join('');
+if(!pp.length) $('paper-sec').hidden=true;
+const t=S('try');
+$('try').innerHTML=t.map(x=>`<div class="try">${lab(x.cat)}<h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${x.mine?`<div class="mine"><b>이렇게 해보기</b>${esc(x.mine)}</div>`:''}${srcs(x.sources)}</div>`).join('');
+if(!t.length) $('try-sec').hidden=true;
+const bz=S('buzz');
+$('buzz').innerHTML=bz.map(x=>`<li>${lab(x.cat)}<div><b>${esc(x.title)}${x.kr?'<span class="kr">국내</span>':''}${sig(x)}</b><p>${esc(x.summary)}</p>${srcs(x.sources)}</div></li>`).join('');
+if(!bz.length) $('buzz-sec').hidden=true;
+const order=Object.keys(CATS);
+const r=S('radar').sort((a,b)=>order.indexOf(a.cat)-order.indexOf(b.cat));
+$('radar').innerHTML=r.map(x=>`<li>${lab(x.cat)}<div><b>${esc(x.title)}${x.kr?'<span class="kr">국내</span>':''}${sig(x)}</b><p>${esc(x.summary)}</p>${srcs(x.sources)}</div></li>`).join('');
+if(!r.length) $('radar-sec').hidden=true;
+}
+</script>
+</body>
+</html>
