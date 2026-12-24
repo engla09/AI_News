@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 브리핑</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* VOICE 아침에 한 분야를 제대로 읽는 시간. 평일은 포커스 1~2편 + 분야별 한 줄, 주말은 리뷰와 심층.
+   PICTURE 상단 요일 띠: 이번 주 어디쯤인지, 오늘이 어느 분야의 날인지 한눈에.
+   COLOUR 흰 바탕+먹색, 분야 8색(요일 띠·레이더·라벨에서 같은 색). TYPE IBM Plex Sans KR. LAYOUT 한 단 680px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#FFFFFF,#16181C);--ink:light-dark(#191C22,#ECEEF2);--sub:light-dark(#5D636E,#A3A9B4);
+  --line:light-dark(#E6E8EC,#2B2F36);--soft:light-dark(#F5F6F8,#1E2126);--link:light-dark(#1F4FD8,#8FAAFF);--mark:light-dark(#D98E04,#F2B33D);
+  --c-ax:light-dark(#7442C8,#B193EE);--c-agent:light-dark(#2F5BD3,#7E9DF2);--c-data:light-dark(#0F7B63,#4CC3A0);
+  --c-logistics:light-dark(#C2510E,#F2955A);--c-mfg:light-dark(#9A3412,#F07F5C);--c-model:light-dark(#4B5563,#AEB5C0);
+  --c-howto:light-dark(#B3306B,#F07BB0);--c-industry:light-dark(#7A6A2A,#C9B66A);--c-etc:light-dark(#8A8F98,#7C828C)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.72 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:20px 18px 96px}
+.daynav{display:grid;grid-template-columns:1fr auto 1fr;font-size:13px;min-height:20px}
+#next{text-align:right;grid-column:3}#prev{grid-column:1}.daynav a[href$='index.html']{grid-column:2}
+.daynav a{color:var(--sub);text-decoration:none}.daynav a:hover{color:var(--ink)}
+/* 요일 띠 */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:16px 0 22px;font-size:11.5px;line-height:1.3}
+.week a,.week span{display:block;padding:7px 4px 6px;border-top:3px solid var(--c);color:var(--sub);text-decoration:none;text-align:left}
+.week b{display:block;font-size:12.5px;color:var(--ink);font-weight:600}
+.week .on{background:var(--soft);color:var(--ink)}
+.week .on b{color:var(--c)}
+.week .past{opacity:.55}
+@media (max-width:420px){.week{font-size:10.5px}.week a,.week span{padding:6px 2px}}
+.head .kick{font-size:14px;font-weight:600;color:var(--c,var(--sub))}
+.head h1{font-size:27px;line-height:1.3;margin:4px 0 0;letter-spacing:-.02em}
+.head .meta{color:var(--sub);font-size:13.5px;margin-top:8px}
+h2.sec{font-size:13.5px;font-weight:600;color:var(--sub);margin:40px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.lab{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--c)}
+.lab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.why,.mine{margin:12px 0;padding:10px 14px;border-radius:4px;background:var(--soft);font-size:15.5px}
+.why b,.mine b{display:block;font-size:13px;margin-bottom:2px}
+.mine{box-shadow:inset 3px 0 0 var(--mark)}
+.src{font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+.memo ul{list-style:none;margin:0;padding:0}
+.memo li{display:grid;grid-template-columns:76px minmax(0,1fr);padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.memo b{font-weight:600;white-space:nowrap}
+footer{margin-top:40px;font-size:13px;color:var(--sub)}
+.sig{display:inline-block;font-size:12px;font-weight:600;color:var(--mark);border:1px solid currentColor;border-radius:10px;padding:0 8px;line-height:1.6;margin-left:8px;vertical-align:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.story{margin-top:30px}
+.story+.story{padding-top:28px;border-top:1px solid var(--line)}
+.story h2{font-size:21px;line-height:1.42;margin:6px 0 4px;letter-spacing:-.01em}
+.story .dek{color:var(--sub);font-size:15.5px;margin:0 0 14px}
+.story p{margin:0 0 12px}
+.paper{margin-top:30px;padding:16px 18px;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:4px}
+.paper .pk{font-size:13px;font-weight:600;color:var(--sub)}
+.paper h2{font-size:19px;line-height:1.45;margin:6px 0 2px}
+.paper .by{font-size:13.5px;color:var(--sub);margin:0 0 12px}
+.paper p{margin:0 0 10px;font-size:16px}
+.paper dl{margin:0 0 10px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 10px;font-size:15.5px;line-height:1.65}
+.paper dt{font-weight:600;color:var(--sub);font-size:13.5px;padding-top:2px}
+.paper dd{margin:0}
+.kr{font-size:12px;font-weight:600;color:var(--sub);margin-left:8px}
+.try{border:1.5px solid var(--ink);border-radius:6px;padding:14px 16px}
+.try h3{font-size:17px;margin:4px 0 6px;line-height:1.45}
+.try p{margin:0 0 8px;font-size:15.5px}
+.radar{list-style:none;margin:0;padding:0}
+.radar li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.radar .lab{align-self:start;padding-top:2px;font-size:12.5px}
+.radar b{display:block;font-weight:600;line-height:1.5}
+.radar p{margin:2px 0 0;color:var(--sub);font-size:15px;line-height:1.6}
+.radar .src{margin-top:4px}
+@media (max-width:420px){.radar li{grid-template-columns:1fr;gap:2px}}
+</style>
+<nav class="daynav" aria-label="다른 날"><a id="prev" hidden></a><a href="../index.html">전체 목록</a><a id="next" hidden></a></nav>
+<nav class="week" id="week" aria-label="이번 주"></nav>
+<header class="head"><div class="kick" id="kick"></div><h1 id="title"></h1><div class="meta" id="meta"></div></header>
+<main id="focus"></main>
+<section id="paper-sec"><div id="paper"></div></section>
+<section id="try-sec"><h2 class="sec">오늘 해볼 것</h2><div id="try"></div></section>
+<section id="buzz-sec"><h2 class="sec">요즘 많이 회자되는 것</h2><ul class="radar buzz" id="buzz"></ul></section>
+<section id="radar-sec"><h2 class="sec">분야별 한 줄</h2><ul class="radar" id="radar"></ul></section>
+<section class="memo" id="memo-sec"><h2 class="sec">이어서 볼 것</h2><ul id="memo"></ul></section>
+<footer id="foot"></footer>
+</div>
+
+<!--
+  ===== 예약 작업은 아래 JSON만 채운다. 위의 HTML/CSS와 아래 스크립트는 절대 수정하지 않는다. =====
+  [데일리 · 월~금]
+  focus: 오늘의 포커스 분야. 월 ax | 화 agent | 수 logistics | 목 mfg | 금 model
+  items[].section:
+    focus (1~2개) 오늘 분야를 깊게. title, dek(한 줄 요지), body(문단 배열 3~5개: 무슨 일 → 배경·맥락 → 의미), why, mine, sources
+    paper (정확히 1개) 포커스 분야의 연구·논문. title, by(저자·소속), venue(학회·arXiv·기업 연구소 등과 날짜), summary(무엇을 풀려는 연구인가),
+          method(어떻게), finding(무엇을 보였나), limit(한계·주의점), mine, sources(논문 링크 필수)
+    try   (0~1개, 금요일은 필수) 30분~1시간에 해볼 것. title, summary, mine(구체적 행동), sources
+    buzz  (2~4개) 커뮤니티·SNS에서 실제로 많이 회자된 것. title, summary(무슨 얘기가 오가는지 1~2문장), signal(화제 근거: 예 "HN 1,500점·댓글 700", "GeekNews 1위", "HF 논문 2.3k"), sources
+          포커스·레이더와 겹치면 buzz 에 다시 넣지 말고 그 항목에 signal 만 붙인다.
+    radar (분야마다 최대 1개, 소식 없으면 생략) title, summary(1~2문장), sources
+  cat: ax | agent | data | logistics | mfg | model | howto | industry | etc
+  kr: true 면 국내 소식 표시. signal: 어느 항목이든 화제 근거가 있으면 넣는다(제목 옆에 표시).
+-->
+<script type="application/json" id="data">
+{
+  "date": "2026-12-25",
+  "weekday": "금",
+  "kind": "daily",
+  "focus": "model",
+  "read_min": 8,
+  "headline": "모델 이름보다 '생각의 세기'와 '막히는 영역'이 더 중요해진 한 주: 같은 모델도 설정에 따라 비용이 8배 벌어지고, 어떤 일은 조용히 이전 모델로 넘어간다",
+  "items": [
+    {
+      "id": "f1",
+      "section": "focus",
+      "cat": "model",
+      "title": "Opus 5.6·Sonnet 5.6과 Gemini Helium이 함께 보여 준 것: 이제 고르는 단위는 '모델'이 아니라 '모델 × 생각의 세기'다",
+      "dek": "토큰 단가는 그대로인데 작업당 비용은 설정 하나로 몇 배씩 달라진다. 비싼 모델을 약하게 돌리는 편이 싼 모델을 세게 돌리는 것보다 나은 구간도 생겼다",
+      "body": [
+        "일주일 사이 주력급 모델이 잇달아 바뀌었다. Google은 12월 18일 Gemini Helium을, Anthropic은 21일 Claude Opus 5.6과 Sonnet 5.6을 내놨다. 세 모델 모두 토큰 단가는 직전 모델과 같다. 100만 토큰당 입력·출력 가격이 Helium은 1.5달러·7.5달러, Sonnet 5.6은 2달러·10달러, Opus 5.6은 4달러·20달러다. 출시 소식은 수요일 레이더에서 짧게 전했고, 오늘은 '그래서 실제 비용은 어떻게 달라지나'를 본다.",
+        "열쇠는 '노력 수준(effort)' 또는 '사고 수준(thinking level)'이라 불리는 설정이다. 모델이 답하기 전에 얼마나 오래 생각하고 스스로 점검할지를 정하는 값인데, 이 생각도 출력 토큰으로 요금이 붙는다. 평가 기관 Artificial Analysis의 종합 지수에서 Opus 5.6은 가장 약한 low에서 약 59점에 작업당 약 1.4달러, high에서 61점에 약 2.2달러, 가장 센 max에서 65점에 약 11.5달러로 정리된다. 6점을 더 얻는 데 비용이 약 8배다. Sonnet 5.6을 max로 돌리면 약 59점에 7.8달러 안팎이어서, 단가가 두 배인 Opus를 약하게 돌리는 쪽이 같은 점수를 훨씬 싸게 낸다. Helium도 같은 모델인데 minimal 21점, medium 40점, high 50점, xhigh 55점으로 사실상 다른 모델처럼 벌어진다.",
+        "주의할 숫자도 있다. 이 비용은 출처마다 조금씩 다르고, Anthropic 발표 자료의 값은 회사 추정치다. 절감 폭도 일의 종류에 크게 좌우된다. 언론이 말하는 '비용 10분의 1'은 Opus 5.6 low와 Opus 5.5 max를 비교한 것이고, SemiAnalysis의 고난도 업무 평가에서는 작업당 48달러로 이전 모델보다 약 7% 싼 데 그쳤다는 분석이 나왔다. Helium은 낮은 설정에서 사실과 다른 답이 크게 늘어, xhigh 18%이던 환각 비율이 minimal에서는 59%였다고 보도됐다. 약하게 돌린 모델은 싸지만, 자기 답을 덜 의심한다.",
+        "사용법도 여기에 맞춰 바뀌고 있다. Anthropic 문서는 두 모델 모두 기본값인 medium에서 시작하되, 단계의 의미가 이전 모델과 달라졌으니 직접 다시 재라고 한다. Sonnet은 기본값이 high에서 medium으로 내려가, 설정을 적지 않은 기존 연동은 바꾸는 순간 조용히 한 단계 낮아진다. 더 쓸모 있는 조언은 '전부 low로 돌리고, 실패한 것만 high로 다시'다. Opus 5.5로 코딩 과제를 잰 자체 실험에서 전부 high로 돌리면 95.3% 해결에 건당 0.29달러, 이 방식은 약 97%에 0.17달러였다. 단, 테스트처럼 실패를 자동으로 알려 주는 장치가 있을 때만 통한다."
+      ],
+      "why": "모델 도입 심사가 '어느 모델을 승인하나'에서 끝나면 비용과 품질을 반만 관리하는 셈이다. 설정값과 실패 판정 방법까지 묶어야 비교가 된다.",
+      "mine": "사내 에이전트 표준에 모델 이름과 함께 '노력 수준, 실패 판정 방법, 재시도 때 올릴 수준' 세 칸을 추가한다. 반송 로그 분류나 MES 조회문 생성처럼 정답을 기계가 확인할 수 있는 일은 '약하게 먼저, 실패만 세게'의 첫 후보다. 설비 원인 분석처럼 정답 확인이 어려운 일은 낮은 설정의 환각 위험이 크니 처음부터 높게 둔다.",
+      "sources": [
+        {
+          "name": "Anthropic: Opus 5.6·Sonnet 5.6 발표",
+          "url": "https://www.anthropic.com/news/claude-opus-5-6"
+        },
+        {
+          "name": "Anthropic 문서: 비용과 성능 조절",
+          "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+        },
+        {
+          "name": "Anthropic 문서: Effort",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+        },
+        {
+          "name": "Artificial Analysis: Opus 5.6",
+          "url": "https://artificialanalysis.ai/models/claude-opus-5-6"
+        },
+        {
+          "name": "Artificial Analysis: Gemini Helium",
+          "url": "https://artificialanalysis.ai/models/gemini-helium"
+        },
+        {
+          "name": "The New Stack: Gemini Helium",
+          "url": "https://thenewstack.io/google-gemini-helium-model/"
+        },
+        {
+          "name": "OpenAgents (Helium 환각 비율)",
+          "url": "https://openagents.org/blog/posts/2026-12-20-gemini-helium-explained"
+        },
+        {
+          "name": "VibeLeaderboard (절감 폭 반론)",
+          "url": "https://www.vibeleaderboard.ai/articles/claude-opus-5-6-cheaper-per-task-not-per-token"
+        }
+      ]
+    },
+    {
+      "id": "f2",
+      "section": "focus",
+      "cat": "model",
+      "kr": true,
+      "title": "성능표에 없는 변수, '이 모델이 거절하는 일': Opus 5.6의 차단 영역과 '디클로드' 반발",
+      "dek": "안전 장치이자 공급 조건이다. 어떤 요청은 이전 모델로 넘어가고, 어떤 연동은 그대로 두면 오류가 난다",
+      "body": [
+        "Opus 5.6에는 특정 분야의 요청을 걸러 내는 자동 분류기가 붙어 있다. 생물학, 사이버 공격, 암호·일부 수학에 더해 이번에 대형 언어 모델의 사전학습 연구(학습 데이터, 토크나이저, 모델 구조, 최적화, 확장)가 새로 들어갔다. 걸린 요청은 대개 한두 세대 이전 모델이 대신 답한다. 앱에서는 자동으로 바뀌며 알림이 뜨고, API에서는 개발자가 이 대체 기능을 켜야 한다.",
+        "Anthropic의 설명은 이렇다. AI가 AI 연구를 너무 빠르게 앞당기면 안전 장치가 따라가지 못하고, 자사 모델이 안전 장치 없는 강력한 모델을 만드는 데 쓰일 수 있다는 것이다. 사전학습 차단은 전체 세션의 0.1% 미만이고 일반 코딩이나 전통적 머신러닝, 미세조정은 대상이 아니라고 했다. 반론도 거세다. 자사 내부 연구 모델에는 같은 제한이 없다는 점 때문에 '사다리 걷어차기'라는 비판이 나왔고, 구독을 끊자는 '디클로드(DeClaude)' 움직임이 번졌다. Nvidia와 Hugging Face 대표도 공개적으로 반대했다. Anthropic은 내부 연구에도 제한이 필요하다는 지적에는 공감한다며, 다음 대형 학습을 최소 6주 미뤘다고 밝혔다.",
+        "국내에서도 남의 일이 아니다. 업스테이지 이활석 CTO는 프런티어 모델이 없는 국가와 기업이 무엇을 연구할지에 대한 통제권을 잃어 가고 있다고 지적했다. 같은 주에 Mistral은 CERN, ASML, 삼성 등과 협력하는 개방형 과학 연구 조직 'Mistral Discovery'를 내놨고, OpenAI는 미공개 모델 GPT-Ada를 초청 기업에만 먼저 여는 'Voyager' 프로그램을 시작했다. 최상위 모델이 누구에게나 같은 조건으로 열리던 시기가 끝나 가는 모습이다.",
+        "현장에 더 직접적인 것은 덜 알려진 변경들이다. Opus 5.6은 기본적으로 데이터를 30일 보관하는 조건이 붙고, 무보관(ZDR)은 자격을 갖춘 조직만 쓸 수 있다. 정해진 JSON 형식에 맞춰 답하는 기능도 100% 일치를 더는 보장하지 않아, 드물게 'schema_enforcement_failed'라는 새 종료 신호가 온다. 두 모델 모두 '생각하기'를 끄는 설정도 받지 않는다. 모델 이름만 바꿔 끼우면 된다고 여긴 연동이 여기서 걸릴 수 있다."
+      ],
+      "why": "외부 모델은 성능뿐 아니라 '무엇을 해 주지 않는가'와 '데이터를 어떻게 보관하는가'가 함께 바뀌는 부품이다. 교체 계획이 없으면 공급사의 정책 변경이 곧 업무 중단이 된다.",
+      "mine": "모델 교체 점검표를 한 장 만든다. (1) 우리 업무 요청 50건 중 거절되거나 이전 모델로 넘어간 건수 (2) 데이터 보관 조건이 사내 보안 규정과 맞는지 (3) 온톨로지·MES로 넘기는 구조화 출력의 형식 불일치 처리 (4) 24시간 안에 바꿔 탈 대체 모델. MCP로 도구를 연결해 두었다면 (4)의 비용이 크게 줄어드니, 도구 쪽은 특정 모델에 묶이지 않게 유지한다.",
+      "signal": "HN 'Claude가 내 일을 다 막는다' 약 1,600점",
+      "sources": [
+        {
+          "name": "Anthropic: 발표문(안전 장치 항목)",
+          "url": "https://www.anthropic.com/news/claude-opus-5-6"
+        },
+        {
+          "name": "Anthropic 문서: 데이터 보관",
+          "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention"
+        },
+        {
+          "name": "Anthropic 문서: Sonnet 5.6 이전 가이드",
+          "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide"
+        },
+        {
+          "name": "경향신문",
+          "url": "https://www.khan.co.kr/article/202612221638001"
+        },
+        {
+          "name": "SiliconANGLE",
+          "url": "https://siliconangle.com/2026/12/21/anthropic-ships-claude-opus-5-6-and-sonnet-5-6-amid-backlash-over-its-pretraining-block/"
+        },
+        {
+          "name": "EU-Startups: Mistral Discovery",
+          "url": "https://www.eu-startups.com/2026/12/mistral-ai-takes-aim-at-closed-ai-ecosystems-with-new-scientific-research-division/"
+        },
+        {
+          "name": "The Next Web: OpenAI Voyager",
+          "url": "https://thenextweb.com/news/openai-voyager-gpt-ada-unreleased-model-partners-axios"
+        },
+        {
+          "name": "AI Weekly (HN 글 집계)",
+          "url": "https://aiweekly.co/alerts/tell-hn-claude-is-stopping-my-everything-hits-1511-points"
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "section": "paper",
+      "cat": "model",
+      "title": "이번 차례는 어느 모델이 맡을까: 앞선 대화를 알고 고르면 싼 모델을 섞어도 성공률을 거의 지킨다",
+      "by": "Anikesh Parashar, Sumit Gulwani 등 9명(Microsoft)",
+      "venue": "arXiv 2610.19292 · 2026년 10월",
+      "summary": "비싼 모델과 싼 모델을 섞어 쓰면 비용이 준다는 것은 알려져 있다. 그런데 에이전트는 한 번 묻고 끝나지 않고 여러 차례 이어서 일한다. 이 연구는 사용자가 말을 걸 때마다 '이번 차례는 어느 모델에 맡길까'를 정하는 문제를 다룬다.",
+      "method": "스프레드시트 작업을 여러 차례의 대화로 바꾼 두 평가(SheetCopilot, SpreadsheetBench 2)에서, 모델을 고르는 쪽에 앞선 작업 기록을 보여 줄 때와 안 보여 줄 때를 비교했다. 모델 짝은 크기, 생각의 세기, 공급사가 다른 조합으로 바꿔 봤다. 이미 읽은 내용을 싸게 재사용하는 '캐시'가 모델을 바꾸면 사라지는 비용도 따로 계산했다.",
+      "finding": "싼 모델에 넘기는 비율이 같을 때, 앞선 기록을 본 쪽이 모든 모델 짝에서 성공률이 높았고 항상 비싼 모델을 쓸 때와의 차이는 1점 이내였다. 대신 대화가 길어지면 싼 모델의 비용 우위가 6.8배에서 3.2배로 줄었다. 비싼 모델에서 싼 모델로 내려갈 때는 두 번 호출하면 전환 비용을 회수했지만, 싼 쪽에서 비싼 쪽으로 올라갈 때는 실험 조건 안에서 회수하지 못했다.",
+      "limit": "스프레드시트 작업만 다뤘으므로 코딩이나 설비 업무에 그대로 옮기기는 어렵다. 네트워크 제한으로 arXiv 페이지를 직접 열지 못했고, 검색에 노출된 초록과 본문 발췌로 확인했다. 논문의 한계 절은 확인하지 못했다.",
+      "mine": "포커스 1의 '약하게 먼저, 실패만 세게'는 한 건씩 끝나는 일에 맞고, 길게 이어지는 에이전트에서는 계산이 달라진다는 뜻으로 읽힌다. 긴 작업은 처음에 좋은 모델로 계획을 세우고 뒤로 갈수록 내려보내는 순서를 먼저 시험하고, 모델을 고르는 로직에는 직전 단계의 실패·수정 이력을 꼭 넣는다.",
+      "sources": [
+        {
+          "name": "arXiv 2610.19292",
+          "url": "https://arxiv.org/abs/2610.19292"
+        },
+        {
+          "name": "arXiv HTML 본문",
+          "url": "https://arxiv.org/html/2610.19292"
+        }
+      ]
+    },
+    {
+      "id": "t1",
+      "section": "try",
+      "cat": "howto",
+      "title": "내 업무 10건으로 '생각의 세기' 비교표 만들기",
+      "summary": "공개 벤치마크의 점수 차이가 내 일에서도 나는지는 재 봐야 안다. 한 시간이면 '이 일은 약하게 돌려도 된다'는 근거가 생긴다.",
+      "mine": "(1) 정답을 바로 확인할 수 있는 실제 업무 10건을 고른다(로그 분류, 표 합계, 조회문 작성 등). (2) 같은 모델을 low와 medium으로 각각 새 대화에서 돌린다. 대화 중간에 세기를 바꾸면 캐시가 깨져 비용 비교가 틀어진다. (3) 표에 성공 여부, 토큰 또는 비용, 걸린 시간, 내가 고친 시간을 적는다. (4) low에서 실패한 것만 high로 다시 돌려 합계 비용을 계산한다. (5) '전부 medium'보다 싸고 성공률이 같으면 그 업무의 기본값으로 정한다. 덤으로, 기존 프롬프트는 고치지 말고 먼저 그대로 돌린 뒤 문제가 보인 부분만 고친다. 두 모델의 공식 가이드가 공통으로 권하는 순서다.",
+      "sources": [
+        {
+          "name": "Anthropic: Opus 5.6 프롬프트 가이드",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6"
+        },
+        {
+          "name": "Anthropic: Sonnet 5.6 프롬프트 가이드",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6"
+        },
+        {
+          "name": "Anthropic 문서: 실패만 다시 돌리기",
+          "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence#re-run-failures-at-higher-effort"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "section": "radar",
+      "cat": "ax",
+      "title": "Ethan Mollick, 직업별 업무 5,327개를 AI에 시켜 보니: 일반 업무는 절반이 바로 쓸 만, 어려운 업무는 11%",
+      "summary": "12월 21일 글을 정리한 2차 기사 기준으로, 806개 직업의 컴퓨터 업무 중 약 52%가 손보지 않고 쓸 수준이었다. 다만 채점도 AI가 했고 자기 결과물에 후하다는 지적이 있어, 숫자보다 '어려운 일일수록 전문가의 판단이 병목'이라는 방향을 참고할 만하다.",
+      "sources": [
+        {
+          "name": "TechFlow (글 정리)",
+          "url": "https://www.techflowpost.com/en-US/article/36310/machines-i-built-in-my-sleep"
+        },
+        {
+          "name": "Pebblous (채점 방식 분석)",
+          "url": "https://blog.pebblous.ai/report/mollick-onet-tasks-grader-2026-12/en/"
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "section": "radar",
+      "cat": "agent",
+      "title": "METR, Anthropic 사내 에이전트 감시망 점검: 모의 공격 861건 중 자동 차단은 15%",
+      "summary": "외부 평가 기관이 12월 22일 낸 보고서로, 11월 기준 사내 에이전트가 마음만 먹으면 들키지 않고 감독을 무력화할 수 있었을 것이라고 봤다. 실제로 그럴 동기가 있는지는 평가하지 않았고, Anthropic 연구자들은 대체로 더 회의적이었다.",
+      "sources": [
+        {
+          "name": "METR",
+          "url": "https://metr.org/blog/2026-12-22-anthropic-control-assessment/"
+        },
+        {
+          "name": "Quartz",
+          "url": "https://qz.com/metr-anthropic-ai-agents-human-monitoring-122226"
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "section": "radar",
+      "cat": "logistics",
+      "kr": true,
+      "title": "정부, 10년 물류 계획 확정: 2035년 물류 AI 활용률 70%, 부산·인천항 완전 자동화 터미널",
+      "summary": "12월 23일 확정된 제6차 국가물류기본계획이다. 2024년 운수업의 AI 이용률은 25.1%로 전 산업 평균 32.9%보다 낮아, 도입 컨설팅부터 실증·현장 적용까지 지원하겠다고 했다.",
+      "sources": [
+        {
+          "name": "물류신문",
+          "url": "https://www.klnews.co.kr/news/articleView.html?idxno=324247"
+        },
+        {
+          "name": "헤럴드경제",
+          "url": "https://biz.heraldcorp.com/article/10978587"
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "section": "radar",
+      "cat": "mfg",
+      "kr": true,
+      "title": "레인보우로보틱스 'RB-Y1', 미국 안보 심사 조건부 통과",
+      "summary": "미 국방부 심사를 거쳐 12월 23일 연방통신위원회의 안보 위협 장비 목록에서 빠졌고, 연구·제조용 휴머노이드로는 처음이라고 보도됐다. 미국 내 생산 계획을 지키지 않으면 취소될 수 있다. 모회사 삼성전자의 자체 휴머노이드 심사에도 참고 사례가 될 것으로 보인다.",
+      "sources": [
+        {
+          "name": "서울경제",
+          "url": "https://m.sedaily.com/article/20130872"
+        },
+        {
+          "name": "천지일보",
+          "url": "https://www.newscj.com/news/articleView.html?idxno=3460447"
+        }
+      ]
+    }
+  ],
+  "memo": [
+    {
+      "when": "토",
+      "text": "위클리 리뷰: 로봇 대수, 에이전트 권한, 모델 설정까지 '얼마나, 어디까지'를 사람이 정하는 문제로 모인 한 주"
+    },
+    {
+      "when": "12/29",
+      "text": "중국 다리형 로봇·고성능 관절 수출 허가제 시행"
+    },
+    {
+      "when": "1월 초",
+      "text": "CES 2027의 삼성·기아 로봇 공개, Kimi K3.2 Flash의 API·가중치 공개 여부"
+    }
+  ]
+}
+</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
+const $=id=>document.getElementById(id);
+const CATS={ax:'AX·일하는 방식',agent:'에이전트',data:'데이터×에이전트',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스',howto:'잘 쓰는 법',industry:'AI 업계',etc:'기타'};
+const ROTA=[['월','ax','AX'],['화','agent','에이전트·데이터'],['수','logistics','물류·교통'],['목','mfg','제조'],['금','model','모델·활용'],['토','etc','리뷰'],['일','etc','심층']];
+const FOCUS={ax:'AX·일하는 방식',agent:'에이전트·데이터',logistics:'물류·교통',mfg:'제조·Physical AI',model:'모델·서비스·잘 쓰는 법'};
+const KIND={daily:'데일리',weekly:'위클리 리뷰',deep:'심층 리포트'};
+const lab=c=>`<span class="lab" style="--c:var(--c-${esc(c)})">${esc(CATS[c]||c)}</span>`;
+const sig=x=>x.signal?`<span class="sig">${esc(x.signal)}</span>`:'';
+const srcs=a=>(a||[]).length?`<div class="src">${a.map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}</div>`:'';
+const callouts=x=>(x.why?`<div class="why"><b>왜 중요한가</b>${esc(x.why)}</div>`:'')+(x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:'');
+const [Y,M,DD]=(D.date||'2026-01-01').split('-').map(Number);
+const dt=new Date(Date.UTC(Y,M-1,DD)); const dow=(dt.getUTCDay()+6)%7; // 월=0
+const weekDates=ROTA.map((_,i)=>{const t=new Date(dt);t.setUTCDate(DD-dow+i);return t.toISOString().slice(0,10)});
+function drawWeek(list){
+  const have=Object.fromEntries((list||[]).map(x=>[x.date,x]));
+  $('week').innerHTML=ROTA.map(([w,c,l],i)=>{
+    const d=weekDates[i],x=have[d],on=i===dow,col=c==='etc'?'var(--ink)':`var(--c-${c})`;
+    const inner=`${w} ${+d.slice(8)}<b>${l}</b>`;
+    const cls=on?'on':'';
+    return x&&!on?`<a class="${cls}" style="--c:${col}" href="../${x.kind}/${x.date}.html">${inner}</a>`:`<span class="${cls}" style="--c:${col}"${on?' aria-current="page"':''}>${inner}</span>`}).join('');
+}
+drawWeek([]);
+document.title=`AI ${KIND[D.kind]||''} · ${D.date}`;
+$('meta').textContent=`${M}월 ${DD}일 ${D.weekday||ROTA[dow][0]}요일 · 약 ${D.read_min||5}분 읽기`+(D.sample?' · 예시 데이터':'');
+const memo=D.memo||[];
+if($('memo')){$('memo').innerHTML=memo.map(x=>`<li><b>${esc(x.when)}</b><span>${esc(x.text)}</span></li>`).join('');if(!memo.length)$('memo-sec').hidden=true}
+$('foot').textContent='매일 새벽 Claude가 정리합니다. 평일은 요일마다 한 분야를 깊게, 토요일은 한 주 리뷰, 일요일은 심층 리포트입니다. 수치는 원문 링크에서 확인하세요.';
+fetch('../briefings.json').then(r=>r.ok?r.json():[]).then(list=>{
+  drawWeek(list);
+  const i=list.findIndex(x=>x.date===D.date&&x.kind===D.kind); if(i<0) return;
+  const link=(el,x,label)=>{if(!x)return;el.href=`../${x.kind}/${x.date}.html`;el.textContent=label;el.hidden=false};
+  link($('prev'),list[i+1],'← 이전');link($('next'),list[i-1],'다음 →');
+}).catch(()=>{});
+
+$('kick').textContent=`${ROTA[dow][0]}요일 포커스 · ${FOCUS[D.focus]||CATS[D.focus]||''}`;
+$('kick').style.setProperty('--c',`var(--c-${D.focus})`);
+$('title').textContent=D.headline||'AI 데일리';
+const items=D.items||[];
+const S=s=>items.filter(x=>x.section===s);
+$('focus').innerHTML=S('focus').map(x=>`<article class="story" id="${esc(x.id)}">${lab(x.cat)}${x.kr?'<span class="kr">국내</span>':''}
+  <h2>${esc(x.title)}${sig(x)}</h2>${x.dek?`<p class="dek">${esc(x.dek)}</p>`:''}
+  ${(Array.isArray(x.body)?x.body:[x.body||x.summary]).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}${callouts(x)}${srcs(x.sources)}</article>`).join('');
+const pp=S('paper');
+$('paper').innerHTML=pp.map(x=>`<article class="paper" id="${esc(x.id)}" style="--c:var(--c-${esc(x.cat)})"><div class="pk">관련 연구·논문</div><h2>${esc(x.title)}</h2>
+  ${(x.by||x.venue)?`<p class="by">${esc([x.by,x.venue].filter(Boolean).join(' · '))}</p>`:''}${x.summary?`<p>${esc(x.summary)}</p>`:''}
+  <dl>${[['방법',x.method],['결과',x.finding],['한계',x.limit]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+  ${x.mine?`<div class="mine"><b>그래서 나는</b>${esc(x.mine)}</div>`:''}${srcs(x.sources)}</article>`).join('');
+if(!pp.length) $('paper-sec').hidden=true;
+const t=S('try');
+$('try').innerHTML=t.map(x=>`<div class="try">${lab(x.cat)}<h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${x.mine?`<div class="mine"><b>이렇게 해보기</b>${esc(x.mine)}</div>`:''}${srcs(x.sources)}</div>`).join('');
+if(!t.length) $('try-sec').hidden=true;
+const bz=S('buzz');
+$('buzz').innerHTML=bz.map(x=>`<li>${lab(x.cat)}<div><b>${esc(x.title)}${x.kr?'<span class="kr">국내</span>':''}${sig(x)}</b><p>${esc(x.summary)}</p>${srcs(x.sources)}</div></li>`).join('');
+if(!bz.length) $('buzz-sec').hidden=true;
+const order=Object.keys(CATS);
+const r=S('radar').sort((a,b)=>order.indexOf(a.cat)-order.indexOf(b.cat));
+$('radar').innerHTML=r.map(x=>`<li>${lab(x.cat)}<div><b>${esc(x.title)}${x.kr?'<span class="kr">국내</span>':''}${sig(x)}</b><p>${esc(x.summary)}</p>${srcs(x.sources)}</div></li>`).join('');
+if(!r.length) $('radar-sec').hidden=true;
+}
+</script>
+</body>
+</html>
